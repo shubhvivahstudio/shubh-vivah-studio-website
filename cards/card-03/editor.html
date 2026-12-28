@@ -123,10 +123,9 @@
       if (!currentUser) { updatePaymentLockUI(); return false; }
       const id = cleanId(inviteId || $("edId").value);
       try {
-        let q = sb.from("payments").select("status, payment_status, invitation_id").eq("user_id", currentUser.id);
-        if (id) q = q.eq("invitation_id", id);
-        const { data, error } = await q.limit(10);
-        if (!error && Array.isArray(data)) paymentVerified = data.some(r => ["paid","verified","captured","completed"].includes(String(r.status || r.payment_status || "").toLowerCase()));
+        const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", currentUser.id).eq("design_name", "Ivory Couture");
+        const { data, error } = await q.limit(20);
+        if (!error && Array.isArray(data)) paymentVerified = data.some(r => ["paid","verified","captured","completed"].includes(String(r.payment_status || r.order_status || r.status || "").toLowerCase()));
       } catch (_) { paymentVerified = false; }
       updatePaymentLockUI(); return paymentVerified;
     }
