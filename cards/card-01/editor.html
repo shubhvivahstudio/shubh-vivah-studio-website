@@ -315,9 +315,11 @@
       var id = document.getElementById('edInviteId').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!id) return showStatus('Pehle Invitation ID daalo.');
       showStatus('Loading...');
-      var res = await sb.from('invitations').select('data').eq('id', id).single();
-      if (res.data && res.data.data) { cfg = mergeCfg(res.data.data); cfg.inviteId = id; loadForm(); await checkPaymentVerification(id); showStatus('Card loaded from Supabase!'); }
-      else { await checkPaymentVerification(id); showStatus('Ye ID nahi mili. Naya card save kar sakte hain.'); }
+      var res = await sb.from('invitations').select('data,template').eq('id', id).single();
+      if (res.data && res.data.data) {
+        if (res.data.template && res.data.template !== 'card-01') { await checkPaymentVerification(id); showStatus('Ye invitation doosre design ka hai. Dashboard se uska matching editor kholein.'); return; }
+        cfg = mergeCfg(res.data.data); cfg.inviteId = id; loadForm(); await checkPaymentVerification(id); showStatus('Card loaded from Supabase!');
+      } else { await checkPaymentVerification(id); showStatus('Ye ID nahi mili ya access nahi hai.'); }
     }
 
     function renderStoryEditor() {
@@ -401,6 +403,9 @@
       cfg.cityLabel = document.getElementById('edCity').value.trim(); cfg.weddingDateISO = document.getElementById('edDateISO').value || cfg.weddingDateISO;
       cfg.story = Array.prototype.map.call(document.getElementById('edStoryList').children, function(box) { return { year: box.querySelector('[data-field="year"]').value.trim(), title: box.querySelector('[data-field="title"]').value.trim(), desc: box.querySelector('[data-field="desc"]').value.trim() }; }).filter(function(s) { return s.title || s.desc; });
       cfg.functions = Array.prototype.map.call(document.getElementById('edFunctionList').children, function(box, i) { return { name: box.querySelector('[data-field="name"]').value.trim(), date: box.querySelector('[data-field="date"]').value.trim(), venue: box.querySelector('[data-field="venue"]').value.trim(), map: box.querySelector('[data-field="map"]').value.trim(), image: (cfg.functions[i] && cfg.functions[i].image) || '' }; }).filter(function(f) { return f.name; });
+      var existing = await sb.from('invitations').select('template').eq('id', cleanId).maybeSingle();
+      if (existing.error) { showStatus('Invitation ownership could not be checked. Please try again.'); return; }
+      if (existing.data && existing.data.template && existing.data.template !== 'card-01') { showStatus('This ID belongs to another design. Open the matching editor from Dashboard.'); return; }
       showStatus('Saving to Supabase...'); var btn = document.getElementById('saveBtn'); btn.disabled = true;
       var res = await sb.from('invitations').upsert({ id: cleanId, user_id: window.SVS_USER.id, template: 'card-01', data: cfg });
       btn.disabled = false;
