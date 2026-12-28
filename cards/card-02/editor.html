@@ -155,8 +155,8 @@
 
       function updatePaymentLockUI() {
         const verified = Boolean(window.SVS_PAYMENT_VERIFIED);
-        if ($("paymentStatusBadge")) $("paymentStatusBadge").textContent = verified ? "Payment Verified — Save & Guest Link Unlocked" : "Payment Pending — Save & Guest Link Locked until verified";
-        if ($("saveBtn")) $("saveBtn").disabled = !verified;
+        if ($("paymentStatusBadge")) $("paymentStatusBadge").textContent = verified ? "Payment Verified — Guest Link Unlocked" : "Draft mode — Save allowed; Guest Link locked until verified payment";
+        if ($("saveBtn")) $("saveBtn").disabled = !window.SVS_USER;
         if ($("copyGuestBtn")) $("copyGuestBtn").disabled = !verified;
         if ($("openGuestBtn")) {
           $("openGuestBtn").setAttribute("aria-disabled", String(!verified));
@@ -170,7 +170,8 @@
         if (!window.SVS_USER) { updatePaymentLockUI(); return false; }
         const cleanId = String(inviteId || $("invId")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
         try {
-          const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", window.SVS_USER.id).eq("design_name", "Royal Emerald");
+          if (!cleanId) { updatePaymentLockUI(); return false; }
+          const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", window.SVS_USER.id).eq("design_name", "Royal Emerald").eq("invitation_id", cleanId);
           const res = await q.limit(20);
           if (!res.error && Array.isArray(res.data)) {
             window.SVS_PAYMENT_VERIFIED = res.data.some((row) => ["paid", "verified", "captured", "completed"].includes(String(row.payment_status || row.order_status || row.status || "").toLowerCase()));
@@ -300,15 +301,13 @@
       async function saveToSupabase() {
         const payload = collectPayload();
         if (!window.SVS_USER) { setStatus("Please login first.", true); return; }
-        const paid = await checkPaymentVerification(payload.id);
-        if (!paid) { setStatus("Verified payment ke bina Save/Publish locked hai.", true); return; }
         if (!payload.id || payload.id === DEFAULTS.id) payload.id = "svs-" + crypto.randomUUID().replace(/-/g, "");
         $("invId").value = payload.id; $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving…";
         try {
           const { error } = await sb.from("invitations").upsert({ ...payload, user_id: window.SVS_USER.id });
-          if (error) throw error; refreshGuestLink(); setStatus(`Saved "${payload.id}"!`, false);
+          if (error) throw error; refreshGuestLink(); setStatus(window.SVS_PAYMENT_VERIFIED ? `Saved "${payload.id}"! Guest link unlocked.` : `Draft "${payload.id}" saved. Guest link payment verification ke baad unlock hoga.`, false);
         } catch (_) { setStatus("Save fail hua. RLS policy ya photo size check karo.", true); }
-        finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save & Publish to Supabase"; updatePaymentLockUI(); }
+        finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save Invitation"; updatePaymentLockUI(); }
       }
 
       $("groomPhotoFile").addEventListener("change", async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const d = await fileToCompressedDataUrl(f, 960, 0.8); $("groomPhoto").value = d; $("groomPhotoPreview").src = d; setStatus("Groom photo loaded.", false); } catch (_) { setStatus("Groom photo error.", true); } });
