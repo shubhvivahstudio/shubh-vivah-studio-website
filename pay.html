@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160b10"><title>Secure Payment · Shubh Vivah Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#49202d,#160b10 65%);color:#f7e8c8;font:15px Arial,sans-serif}.panel{width:min(100%,480px);background:#28141e;border:1px solid #987749;border-radius:16px;padding:26px;box-shadow:0 20px 70px #0008}h1{color:#e8cc8e;font-family:Georgia,serif;font-weight:500}p{color:#d7c5a8;line-height:1.6}input,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #987749;font:inherit}input{background:#160b10;color:white}button{background:#d8b66c;color:#24130d;font-weight:bold;cursor:pointer}button:disabled{opacity:.6}#status{white-space:pre-wrap}.hidden{display:none}.small{font-size:12px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://checkout.razorpay.com/v1/checkout.js"></script></head>
+<body><main class="panel"><h1>Shubh Vivah Studio</h1><h2>Private Customer Payment</h2><p>This secure payment request was prepared by the studio after discussing the package and price with you. Sign in using the customer account it was assigned to.</p>
+<section id="login"><input id="email" type="email" autocomplete="username" placeholder="Your registered email"><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn">Sign in and continue</button></section>
+<section id="payment" class="hidden"><p id="summary"></p><button id="payBtn">Continue to secure Razorpay payment</button></section><p id="status" role="status"></p><p class="small">Questions? <a style="color:#f2d28a" href="https://wa.me/919797314428">Contact Shubh Vivah Studio on WhatsApp</a>.</p></main>
+<script src="config.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id),cfg=window.SVS_CONFIG||{};
+const url=cfg.supabaseUrl||cfg.SUPABASE_URL||window.SUPABASE_URL;
+const anon=cfg.supabasePublishableKey||cfg.SUPABASE_ANON_KEY||window.SUPABASE_ANON_KEY;
+const params=new URLSearchParams(location.search),localOrderId=params.get("order");
+let db,checkoutData=null;
+const editors={"Royal Red":"cards/card-01/editor.html","Royal Emerald":"cards/card-02/editor.html","Ivory Couture":"cards/card-03/editor.html"};
+if(url&&anon)db=window.supabase.createClient(url,anon);
+function status(t){$("status").textContent=t}
+async function loadRequest(){
+ if(!db){status("Payment setup is unavailable. Contact the studio.");return}
+ if(!localOrderId){status("This payment link is incomplete.");return}
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){$("login").classList.remove("hidden");$("payment").classList.add("hidden");status("Please sign in to continue.");return}
+ const {data,error}=await db.functions.invoke("create-razorpay-order",{body:{action:"customer_checkout",localOrderId}});
+ if(error||!data){status(data?.error||error?.message||"Could not load this payment request.");return}
+ if(data.alreadyPaid){status("This payment is already confirmed. Opening your invitation…");setTimeout(()=>location.href=editors["Royal Red"],700);return}
+ checkoutData=data;
+ $("login").classList.add("hidden");$("payment").classList.remove("hidden");
+ $("summary").textContent="Package: "+data.packageName+" · Design: "+data.designName+" · Agreed amount: ₹"+(data.amount/100).toLocaleString("en-IN");
+ status("Your payment request is ready.");
+}
+$("loginBtn").onclick=async()=>{if(!db)return;const btn=$("loginBtn");btn.disabled=true;status("Signing in…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});btn.disabled=false;if(error){status(error.message);return}await loadRequest()};
+$("payBtn").onclick=()=>{if(!checkoutData||!db)return;const btn=$("payBtn");btn.disabled=true;status("Opening Razorpay…");const options={key:checkoutData.keyId,amount:checkoutData.amount,currency:checkoutData.currency,name:"Shubh Vivah Studio",description:checkoutData.packageName+" · "+checkoutData.designName,order_id:checkoutData.razorpayOrderId,theme:{color:"#dfb96e"},handler:async response=>{status("Verifying payment securely…");const {data,error}=await db.functions.invoke("verify-razorpay-payment",{body:{razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature,localOrderId:checkoutData.localOrderId}});if(error||!data?.verified||!data?.paid){status(data?.error||data?.message||error?.message||"Payment is not verified yet. Please contact the studio before retrying.");btn.disabled=false;return}status("Payment verified. Opening your invitation…");location.href=editors[checkoutData.designName]}};const rzp=new Razorpay(options);rzp.on("payment.failed",r=>{status(r.error?.description||"Payment did not complete. You can retry or contact the studio.");btn.disabled=false});rzp.open();setTimeout(()=>{btn.disabled=false},1500)};
+(async()=>{if(!db){status("Supabase configuration is missing.");return}if(!localOrderId){status("Invalid payment link. Contact the studio.");return}await loadRequest()})();
+</script></body></html>
