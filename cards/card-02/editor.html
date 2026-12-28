@@ -68,7 +68,7 @@
     <div class="card">
       <div class="eyebrow font-crest">Shubh Vivah Studio • Dedicated Editor</div>
       <h1 class="font-editorial">Card-02 Couture Editor</h1>
-      <p class="muted">Phone gallery photo picker, Mantra, Default Theme, Our Story timeline, 5 ceremonies, MP4 film URL, aur Supabase guest link.</p>
+      <p class="muted">Phone gallery photo picker, Mantra, Default Theme, Our Story timeline, 5 ceremonies aur Supabase guest link.</p>
       <div class="row" style="margin-top:14px;">
         <a id="openGuestBtn" href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Guest Card-02 ↗</a>
         <a href="../../index.html" class="btn btn-ghost">Back to Studio Home</a>
@@ -84,7 +84,6 @@
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div><label for="cityLabel">City / State</label><input id="cityLabel" type="text" placeholder="Ujjain, Madhya Pradesh" /></div>
-        <div><label for="videoUrl">Save The Date MP4 URL (Optional)</label><input id="videoUrl" type="url" placeholder="https://.../film.mp4" /></div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div><label for="mantraText">Top Mantra / Blessing</label><input id="mantraText" type="text" placeholder="॥ श्री गणेशाय नमः ॥" /></div>
@@ -156,8 +155,8 @@
 
       function updatePaymentLockUI() {
         const verified = Boolean(window.SVS_PAYMENT_VERIFIED);
-        if ($("paymentStatusBadge")) $("paymentStatusBadge").textContent = verified ? "Payment Verified — Save & Guest Link Unlocked" : "Payment Pending — Save & Guest Link Locked until verified";
-        if ($("saveBtn")) $("saveBtn").disabled = !verified;
+        if ($("paymentStatusBadge")) $("paymentStatusBadge").textContent = verified ? "Payment Verified — Guest Link Unlocked" : "Draft mode — Save allowed; Guest Link locked until verified payment";
+        if ($("saveBtn")) $("saveBtn").disabled = !window.SVS_USER;
         if ($("copyGuestBtn")) $("copyGuestBtn").disabled = !verified;
         if ($("openGuestBtn")) {
           $("openGuestBtn").setAttribute("aria-disabled", String(!verified));
@@ -171,7 +170,8 @@
         if (!window.SVS_USER) { updatePaymentLockUI(); return false; }
         const cleanId = String(inviteId || $("invId")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
         try {
-          const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", window.SVS_USER.id).eq("design_name", "Royal Emerald");
+          if (!cleanId) { updatePaymentLockUI(); return false; }
+          const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", window.SVS_USER.id).eq("design_name", "Royal Emerald").eq("invitation_id", cleanId);
           const res = await q.limit(20);
           if (!res.error && Array.isArray(res.data)) {
             window.SVS_PAYMENT_VERIFIED = res.data.some((row) => ["paid", "verified", "captured", "completed"].includes(String(row.payment_status || row.order_status || row.status || "").toLowerCase()));
@@ -195,15 +195,27 @@
           const result = mode === 'login' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: getConfirmRedirectUrl() } });
           if (result.error) { msg.textContent = result.error.message; return; }
           if (!result.data.session) { msg.textContent = 'Account created. Email confirmation ke baad login karein.'; return; }
-          window.SVS_USER = result.data.user; await checkPaymentVerification(); wrap.remove();
+          window.SVS_USER = result.data.user;
+          const requestedId = $("invId").value.trim();
+          await checkPaymentVerification(requestedId);
+          if (requestedId) await loadFromSupabase();
+          wrap.remove();
         }
         wrap.querySelector('#svsLogin').onclick = () => finish('login'); wrap.querySelector('#svsSignup').onclick = () => finish('signup');
       }
 
       (async function () {
+        const qId = new URLSearchParams(window.location.search).get("id");
         const { data } = await sb.auth.getSession();
-        if (data.session) { window.SVS_USER = data.session.user; await checkPaymentVerification(); }
-        else { updatePaymentLockUI(); svsEditorAuth(); }
+        if (qId) $("invId").value = qId;
+        if (data.session) {
+          window.SVS_USER = data.session.user;
+          await checkPaymentVerification(qId || "");
+          if (qId) await loadFromSupabase();
+        } else {
+          updatePaymentLockUI();
+          svsEditorAuth();
+        }
       })();
 
       async function refreshOwnerVideoAccess() {
@@ -216,7 +228,7 @@
       sb.auth.onAuthStateChange(async (_event, session) => { window.SVS_USER = session?.user || null; await checkPaymentVerification(); refreshOwnerVideoAccess(); });
 
       const DEFAULTS = {
-        id: "aarav-priya", weddingDateISO: "2028-01-22T11:30:00+05:30", weddingDateLabel: "22 January 2028", cityLabel: "Ujjain, Madhya Pradesh", videoUrl: "", mantra: "॥ श्री गणेशाय नमः ॥", theme: "emerald",
+        id: "aarav-priya", weddingDateISO: "2028-01-22T11:30:00+05:30", weddingDateLabel: "22 January 2028", cityLabel: "Ujjain, Madhya Pradesh", mantra: "॥ श्री गणेशाय नमः ॥", theme: "emerald",
         groom: { name: "Aarav Sharma", parents: "Son of Mr. Rajesh & Mrs. Kavita Sharma", bio: "An architect by craft and a storyteller at heart, bringing warmth, devotion, and quiet grace.", photo: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85" },
         bride: { name: "Priya Verma", parents: "Daughter of Mr. Anil & Mrs. Meera Verma", bio: "Radiant, poised, and rooted in sacred Indian heritage, turning every celebration into a memory.", photo: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" },
         story: [
@@ -271,7 +283,7 @@
 
       function fillForm(d) {
         $("invId").value = d.id || DEFAULTS.id; $("weddingDateISO").value = d.weddingDateISO || DEFAULTS.weddingDateISO; $("weddingDateLabel").value = d.weddingDateLabel || DEFAULTS.weddingDateLabel;
-        $("cityLabel").value = d.cityLabel || DEFAULTS.cityLabel; $("videoUrl").value = d.videoUrl || ""; $("mantraText").value = d.mantra || DEFAULTS.mantra; $("defaultTheme").value = d.theme || DEFAULTS.theme;
+        $("cityLabel").value = d.cityLabel || DEFAULTS.cityLabel; $("mantraText").value = d.mantra || DEFAULTS.mantra; $("defaultTheme").value = d.theme || DEFAULTS.theme;
         const gPhoto = (d.groom && d.groom.photo) || DEFAULTS.groom.photo; const bPhoto = (d.bride && d.bride.photo) || DEFAULTS.bride.photo;
         $("groomName").value = (d.groom && d.groom.name) || DEFAULTS.groom.name; $("groomParents").value = (d.groom && d.groom.parents) || DEFAULTS.groom.parents; $("groomPhoto").value = gPhoto; $("groomPhotoPreview").src = gPhoto; $("groomBio").value = (d.groom && d.groom.bio) || DEFAULTS.groom.bio;
         $("brideName").value = (d.bride && d.bride.name) || DEFAULTS.bride.name; $("brideParents").value = (d.bride && d.bride.parents) || DEFAULTS.bride.parents; $("bridePhoto").value = bPhoto; $("bridePhotoPreview").src = bPhoto; $("brideBio").value = (d.bride && d.bride.bio) || DEFAULTS.bride.bio;
@@ -284,32 +296,34 @@
           const base = baseFns[i] || baseFns[0];
           return { name: card.querySelector('[data-f="name"]').value.trim() || base.name, date: card.querySelector('[data-f="date"]').value.trim() || base.date, startISO: base.startISO, endISO: base.endISO, venue: card.querySelector('[data-f="venue"]').value.trim() || base.venue, dress: card.querySelector('[data-f="dress"]').value.trim() || base.dress, swatch: card.querySelector('[data-f="swatch"]').value.trim() || base.swatch, img: card.querySelector('[data-f="img"]').value.trim() || base.img, map: card.querySelector('[data-f="map"]').value.trim() || base.map };
         });
-        return { id, data: { template: "card-02", weddingDateISO: $("weddingDateISO").value.trim() || DEFAULTS.weddingDateISO, weddingDateLabel: $("weddingDateLabel").value.trim() || DEFAULTS.weddingDateLabel, cityLabel: $("cityLabel").value.trim() || DEFAULTS.cityLabel, videoUrl: $("videoUrl").value.trim(), mantra: $("mantraText").value.trim() || DEFAULTS.mantra, theme: $("defaultTheme").value || DEFAULTS.theme, groom: { name: $("groomName").value.trim() || DEFAULTS.groom.name, parents: $("groomParents").value.trim(), photo: $("groomPhoto").value.trim() || DEFAULTS.groom.photo, bio: $("groomBio").value.trim() }, bride: { name: $("brideName").value.trim() || DEFAULTS.bride.name, parents: $("brideParents").value.trim(), photo: $("bridePhoto").value.trim() || DEFAULTS.bride.photo, bio: $("brideBio").value.trim() }, story: collectStory(), functions } };
+        return { id, data: { template: "card-02", weddingDateISO: $("weddingDateISO").value.trim() || DEFAULTS.weddingDateISO, weddingDateLabel: $("weddingDateLabel").value.trim() || DEFAULTS.weddingDateLabel, cityLabel: $("cityLabel").value.trim() || DEFAULTS.cityLabel, mantra: $("mantraText").value.trim() || DEFAULTS.mantra, theme: $("defaultTheme").value || DEFAULTS.theme, groom: { name: $("groomName").value.trim() || DEFAULTS.groom.name, parents: $("groomParents").value.trim(), photo: $("groomPhoto").value.trim() || DEFAULTS.groom.photo, bio: $("groomBio").value.trim() }, bride: { name: $("brideName").value.trim() || DEFAULTS.bride.name, parents: $("brideParents").value.trim(), photo: $("bridePhoto").value.trim() || DEFAULTS.bride.photo, bio: $("brideBio").value.trim() }, story: collectStory(), functions } };
       }
 
       async function loadFromSupabase() {
         const id = slugify($("invId").value); $("loadBtn").disabled = true;
         try {
           if (!window.SVS_USER) throw new Error("Please login first");
-          const { data: row, error } = await sb.from("invitations").select("data").eq("id", id).single();
-          if (error || !row) throw error || new Error("Not found");
+          const { data: row, error } = await sb.from("invitations").select("data,template").eq("id", id).single();
+          if (error || !row) throw error || new Error("Invitation not found or access denied.");
+          if (row.template && row.template !== "card-02") throw new Error("This invitation uses another design. Open its matching editor from Dashboard.");
           fillForm({ id, ...row.data }); await checkPaymentVerification(id); setStatus(`Loaded "${id}" from Supabase.`, false);
-        } catch (_) { await checkPaymentVerification(id); setStatus(`"${id}" Supabase mein nahi mila.`, true); }
+        } catch (loadError) { await checkPaymentVerification(id); setStatus(loadError.message || `"${id}" could not be loaded.`, true); }
         finally { $("loadBtn").disabled = false; }
       }
 
       async function saveToSupabase() {
         const payload = collectPayload();
         if (!window.SVS_USER) { setStatus("Please login first.", true); return; }
-        const paid = await checkPaymentVerification(payload.id);
-        if (!paid) { setStatus("Verified payment ke bina Save/Publish locked hai.", true); return; }
         if (!payload.id || payload.id === DEFAULTS.id) payload.id = "svs-" + crypto.randomUUID().replace(/-/g, "");
         $("invId").value = payload.id; $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving…";
         try {
+          const { data: existing, error: checkError } = await sb.from("invitations").select("template").eq("id", payload.id).maybeSingle();
+          if (checkError) throw checkError;
+          if (existing && existing.template && existing.template !== "card-02") throw new Error("This ID belongs to another design. Open its matching editor from Dashboard.");
           const { error } = await sb.from("invitations").upsert({ ...payload, user_id: window.SVS_USER.id });
-          if (error) throw error; refreshGuestLink(); setStatus(`Saved "${payload.id}"!`, false);
-        } catch (_) { setStatus("Save fail hua. RLS policy ya photo size check karo.", true); }
-        finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save & Publish to Supabase"; updatePaymentLockUI(); }
+          if (error) throw error; await checkPaymentVerification(payload.id); refreshGuestLink(); setStatus(window.SVS_PAYMENT_VERIFIED ? `Saved "${payload.id}"! Guest link unlocked.` : `Draft "${payload.id}" saved. Guest link payment verification ke baad unlock hoga.`, false);
+        } catch (saveError) { setStatus(saveError.message || "Save fail hua. RLS policy ya photo size check karo.", true); }
+        finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save Invitation"; updatePaymentLockUI(); }
       }
 
       $("groomPhotoFile").addEventListener("change", async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const d = await fileToCompressedDataUrl(f, 960, 0.8); $("groomPhoto").value = d; $("groomPhotoPreview").src = d; setStatus("Groom photo loaded.", false); } catch (_) { setStatus("Groom photo error.", true); } });
@@ -317,7 +331,7 @@
       $("groomPhoto").addEventListener("input", () => { $("groomPhotoPreview").src = $("groomPhoto").value.trim(); });
       $("bridePhoto").addEventListener("input", () => { $("bridePhotoPreview").src = $("bridePhoto").value.trim(); });
       $("addStoryBtn").addEventListener("click", () => { const cur = collectStory(); cur.push({ year: "2027", tag: `Chapter ${cur.length + 1}`, title: "New Moment", text: "" }); renderStory(cur); });
-      $("invId").addEventListener("input", refreshGuestLink);
+      $("invId").addEventListener("input", refreshGuestLink); $("invId").addEventListener("change", () => checkPaymentVerification(slugify($("invId").value)));
       $("loadBtn").addEventListener("click", loadFromSupabase);
       $("saveBtn").addEventListener("click", saveToSupabase);
       $("openGuestBtn").addEventListener("click", (e) => { if (!window.SVS_PAYMENT_VERIFIED) { e.preventDefault(); setStatus("Verified payment ke bina Guest Card locked hai.", true); } });
@@ -329,7 +343,7 @@
 
       fillForm(DEFAULTS);
       const qId = new URLSearchParams(window.location.search).get("id");
-      if (qId) { $("invId").value = qId; refreshGuestLink(); loadFromSupabase(); }
+      if (qId) { $("invId").value = qId; refreshGuestLink(); }
     })();
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>

@@ -101,7 +101,7 @@
       gallery:[DEFAULT_PHOTOS.couple,DEFAULT_PHOTOS.garden],
       events:[
         {name:"Haldi & Mehendi",tag:"SUNSHINE & HENNA",detail:"Golden moments. Colourful beginnings.",date:"Schedule to be announced",images:[]},
-        {name:"Sangeet Night",tag:"DANCE UNDER THE STARS",detail:"An evening of music, magic & a little mischief.",date:"Schedule to be announced",images:[]},
+        {name:"Sangeet Night",tag:"DANCE UNDER THE STARS",detail:"An evening of celebration, magic & a little mischief.",date:"Schedule to be announced",images:[]},
         {name:"The Wedding",tag:"SEVEN VOWS. ONE FOREVER.",detail:"A sacred promise, surrounded by love.",date:"12 April 2027 · Ujjain",images:[]}
       ]
     };
@@ -114,16 +114,17 @@
     const cleanId = v => /^[a-zA-Z0-9_-]{1,80}$/.test(String(v||"").trim()) ? String(v).trim() : "";
     function updatePaymentLockUI() {
       const ok = Boolean(paymentVerified);
-      $("paymentStatusBadge").textContent = ok ? "Payment Verified — Save & Guest Link Unlocked" : "Payment Pending — Save & Guest Link Locked until verified";
-      $("saveBtn").disabled = !ok || busy; $("copyBtn").disabled = !ok;
+      $("paymentStatusBadge").textContent = ok ? "Payment Verified — Guest Link Unlocked" : "Draft mode — Save allowed; Guest Link locked until verified payment";
+      $("saveBtn").disabled = !currentUser || busy; $("copyBtn").disabled = !ok;
       $("viewBtn").setAttribute("aria-disabled", String(!ok)); $("viewBtn").classList.toggle("opacity-50", !ok); $("viewBtn").classList.toggle("pointer-events-none", !ok);
     }
     async function checkPaymentVerification(inviteId) {
       paymentVerified = false;
       if (!currentUser) { updatePaymentLockUI(); return false; }
       const id = cleanId(inviteId || $("edId").value);
+      if (!id) { updatePaymentLockUI(); return false; }
       try {
-        const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", currentUser.id).eq("design_name", "Ivory Couture");
+        const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", currentUser.id).eq("design_name", "Ivory Couture").eq("invitation_id", id);
         const { data, error } = await q.limit(20);
         if (!error && Array.isArray(data)) paymentVerified = data.some(r => ["paid","verified","captured","completed"].includes(String(r.payment_status || r.order_status || r.status || "").toLowerCase()));
       } catch (_) { paymentVerified = false; }
@@ -178,25 +179,24 @@
     async function refreshRole(){currentRole="customer";$("adminVideoBtn").classList.add("hidden");if(!currentUser)return;const {data,error}=await sb.from("profiles").select("role").eq("id",currentUser.id).maybeSingle();if(!error&&data&&["admin","owner"].includes(String(data.role||"").toLowerCase())){currentRole=String(data.role).toLowerCase();$("adminVideoBtn").classList.remove("hidden");}}
     function showAuth(s){$("authShade").hidden=!s;$("signOutBtn").classList.toggle("hidden",s||!currentUser);}
     async function setUser(u){currentUser=u||null;$("accountLabel").textContent=currentUser?"Logged in: "+(currentUser.email||"Customer"):"Login required";showAuth(!currentUser);if(currentUser){await refreshRole();await checkPaymentVerification();}else{$("adminVideoBtn").classList.add("hidden");currentRole="customer";paymentVerified=false;updatePaymentLockUI();}}
-    async function authAction(m){const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password){$("authMessage").textContent="Email aur password bharein.";return;}const r=m==="login"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:getConfirmRedirectUrl()}});if(r.error){$("authMessage").textContent=r.error.message;return;}if(!r.data.session){$("authMessage").textContent="Email confirmation ke baad login karein.";return;}await setUser(r.data.user);setStatus("Login successful.");}
+    async function authAction(m){const email=$("authEmail").value.trim(),password=$("authPassword").value;if(!email||!password){$("authMessage").textContent="Email aur password bharein.";return;}const r=m==="login"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:getConfirmRedirectUrl()}});if(r.error){$("authMessage").textContent=r.error.message;return;}if(!r.data.session){$("authMessage").textContent="Email confirmation ke baad login karein.";return;}await setUser(r.data.user);setStatus("Login successful.");const requestedId=cleanId($("edId").value);if(requestedId)await loadCard();}
     $("loginBtn").addEventListener("click",()=>authAction("login"));$("signupBtn").addEventListener("click",()=>authAction("signup"));
     $("signOutBtn").addEventListener("click",async()=>{await sb.auth.signOut();loadedRecord=null;await setUser(null);});
     sb.auth.onAuthStateChange((_e,s)=>{Promise.resolve().then(()=>setUser(s?.user||null));});
-    async function loadCard(){if(!currentUser){showAuth(true);return;}const id=cleanId($("edId").value);if(!id)return;const {data}=await sb.from("invitations").select("id,user_id,template,data").eq("id",id).maybeSingle();if(!data){loadedRecord=null;await checkPaymentVerification(id);return;}loadedRecord={id:data.id,user_id:data.user_id,template:data.template};cfg=mergeConfig(data.data);fillForm();await checkPaymentVerification(id);syncViewBtn(id);}
+    async function loadCard(){if(!currentUser){showAuth(true);return;}const id=cleanId($("edId").value);if(!id)return;const {data,error}=await sb.from("invitations").select("id,user_id,template,data").eq("id",id).maybeSingle();if(error){setStatus("Load error: "+error.message,true);return;}if(!data){loadedRecord=null;await checkPaymentVerification(id);setStatus("Invitation not found or access denied.",true);return;}if(data.template&&data.template!=="card-03"){loadedRecord=null;await checkPaymentVerification(id);setStatus("This invitation uses another design. Open its matching editor from Dashboard.",true);return;}loadedRecord={id:data.id,user_id:data.user_id,template:data.template};cfg=mergeConfig(data.data);fillForm();await checkPaymentVerification(id);syncViewBtn(id);}
     function syncViewBtn(id){const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);$("viewBtn").href=u.href;}
     async function saveCard(){
       if(busy||!currentUser){showAuth(true);return false;}
       let id=cleanId($("edId").value)||("card3-"+crypto.randomUUID().replace(/-/g,"").slice(0,16));
-      if(!await checkPaymentVerification(id)){setStatus("Verified payment ke bina Save/Publish locked hai.",true);return false;}
       collectForm();$("edId").value=id;busy=true;updatePaymentLockUI();
       const res=loadedRecord?await sb.from("invitations").update({template:"card-03",data:cfg}).eq("id",id).select("id,user_id").maybeSingle():await sb.from("invitations").insert({id,user_id:currentUser.id,template:"card-03",data:cfg}).select("id,user_id").maybeSingle();
       busy=false;updatePaymentLockUI();
       if(res.error||!res.data){setStatus("Save error.",true);return false;}
-      loadedRecord={id:res.data.id,user_id:res.data.user_id,template:"card-03"};syncViewBtn(id);setStatus("Saved!");return true;
+      loadedRecord={id:res.data.id,user_id:res.data.user_id,template:"card-03"};await checkPaymentVerification(id);syncViewBtn(id);setStatus(paymentVerified?"Saved! Guest link unlocked.":"Draft saved. Guest link payment verification ke baad unlock hoga.");return true;
     }
     $("viewBtn").addEventListener("click",e=>{if(!paymentVerified){e.preventDefault();setStatus("Verified payment ke bina Guest Card locked hai.",true);}});
     $("copyBtn").addEventListener("click",async()=>{if(!paymentVerified){setStatus("Verified payment ke bina Guest Link copy locked hai.",true);return;}const id=cleanId($("edId").value);if(!id)return;const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);try{await navigator.clipboard.writeText(u.href);setStatus("Copied!");}catch(_){}});
-    $("loadBtn").addEventListener("click",loadCard);$("saveBtn").addEventListener("click",saveCard);
+    $("loadBtn").addEventListener("click",loadCard);$("saveBtn").addEventListener("click",saveCard);$("edId").addEventListener("change",()=>checkPaymentVerification($("edId").value));
     $("addEventBtn").addEventListener("click",()=>{collectForm();cfg.events.push({name:"New Event",tag:"CELEBRATION",detail:"",date:"",images:[]});renderEvents();});
     (async()=>{fillForm();const {data}=await sb.auth.getUser();await setUser(data?.user||null);const q=new URLSearchParams(location.search).get("id");if(q&&cleanId(q)){$("edId").value=q;if(currentUser)await loadCard();}})();
   })();

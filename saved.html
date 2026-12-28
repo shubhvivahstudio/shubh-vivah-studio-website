@@ -116,8 +116,8 @@ async function checkUser(){
 
 async function loadOrders(user){
  const box=document.getElementById("orderList"); box.textContent="Loading your orders...";
- const {data,error}=await db.from("orders").select("id,package_name,design_name,payment_status,order_status,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
- if(error){box.textContent="Orders could not load. Run supabase_setup.sql and confirm the orders table has user_id.";return;}
+ const {data,error}=await db.from("orders").select("id,package_name,design_name,payment_status,order_status,created_at").eq("customer_id",user.id).order("created_at",{ascending:false});
+ if(error){box.textContent="Orders could not load right now. Please refresh or contact Shubh Vivah Studio.";return;}
  if(!data||!data.length){box.textContent="No orders yet. Your orders will appear here after you place one.";return;}
  box.innerHTML=""; data.forEach(o=>{const card=document.createElement("div");card.className="card";const h=document.createElement("h3");h.textContent=o.package_name||"Invitation order";const p=document.createElement("p");p.className="small";p.textContent=(o.design_name||"Design pending")+" · Payment: "+(o.payment_status||"pending")+" · Status: "+(o.order_status||"new");card.append(h,p);box.append(card);});
 }
@@ -126,7 +126,7 @@ async function loadInvitations(user){
  const list=document.getElementById("invitationList");
  list.textContent="Loading...";
  const {data,error}=await db.from("invitations")
-  .select("id,data")
+  .select("id,template,data")
   .eq("user_id",user.id)
   .order("created_at",{ascending:false});
 
@@ -151,8 +151,29 @@ async function loadInvitations(user){
   const idText=document.createElement("p");
   idText.className="small";
   idText.textContent="Invitation ID: "+item.id;
+  const editorByTemplate={
+   "card-01":"cards/card-01/editor.html",
+   "card-02":"cards/card-02/editor.html",
+   "card-03":"cards/card-03/editor.html"
+  };
+  const editorUrl=editorByTemplate[item.template];
   div.appendChild(heading);
   div.appendChild(idText);
+  if(editorUrl){
+   const openLink=document.createElement("a");
+   openLink.href=editorUrl+"?id="+encodeURIComponent(item.id);
+   openLink.textContent="Open and edit invitation";
+   openLink.className="btn";
+   openLink.style.display="inline-block";
+   openLink.style.marginTop="10px";
+   openLink.style.textDecoration="none";
+   div.appendChild(openLink);
+  }else{
+   const unavailable=document.createElement("p");
+   unavailable.className="small";
+   unavailable.textContent="Editor link unavailable for this invitation design. Contact the studio.";
+   div.appendChild(unavailable);
+  }
   list.appendChild(div);
  });
 }
