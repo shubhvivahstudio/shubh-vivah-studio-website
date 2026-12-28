@@ -357,7 +357,7 @@
       showStatus('Saving to Supabase...'); var btn = document.getElementById('saveBtn'); btn.disabled = true;
       var res = await sb.from('invitations').upsert({ id: cleanId, user_id: window.SVS_USER.id, template: 'card-01', data: cfg });
       btn.disabled = false;
-      if (res.error) showStatus('Error: ' + res.error.message); else { updateGuestLinkBtn(cleanId); showStatus(window.SVS_PAYMENT_VERIFIED ? 'Saved to Supabase! Guest link unlocked.' : 'Draft saved to Supabase. Payment verify hone ke baad Guest Card aur Copy Link unlock honge.'); }
+      if (res.error) showStatus('Error: ' + res.error.message); else { await checkPaymentVerification(cleanId); updateGuestLinkBtn(cleanId); showStatus(window.SVS_PAYMENT_VERIFIED ? 'Saved to Supabase! Guest link unlocked.' : 'Draft saved to Supabase. Payment verify hone ke baad Guest Card aur Copy Link unlock honge.'); }
     }
 
     function handleOpenGuestClick(e) { if (!window.SVS_PAYMENT_VERIFIED) { if (e) e.preventDefault(); showStatus('Verified payment ke bina Guest Card open/share locked hai.'); return false; } return true; }
