@@ -175,12 +175,11 @@
       if (!window.SVS_USER) { updatePaymentLockUI(); return false; }
       var cleanId = String(inviteId || document.getElementById('edInviteId')?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
       try {
-        var query = sb.from('payments').select('status, payment_status, invitation_id').eq('user_id', window.SVS_USER.id);
-        if (cleanId) query = query.eq('invitation_id', cleanId);
-        var res = await query.limit(10);
+        var query = sb.from('orders').select('status, payment_status, order_status, design_name').eq('customer_id', window.SVS_USER.id).eq('design_name', 'Royal Red');
+        var res = await query.limit(20);
         if (!res.error && Array.isArray(res.data)) {
           window.SVS_PAYMENT_VERIFIED = res.data.some(function(row) {
-            var st = String(row.status || row.payment_status || '').toLowerCase();
+            var st = String(row.payment_status || row.order_status || row.status || '').toLowerCase();
             return st === 'paid' || st === 'verified' || st === 'captured' || st === 'completed';
           });
         }
