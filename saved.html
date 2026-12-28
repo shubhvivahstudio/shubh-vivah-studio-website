@@ -126,7 +126,7 @@ async function loadInvitations(user){
  const list=document.getElementById("invitationList");
  list.textContent="Loading...";
  const {data,error}=await db.from("invitations")
-  .select("id,data")
+  .select("id,template,data")
   .eq("user_id",user.id)
   .order("created_at",{ascending:false});
 
@@ -151,8 +151,29 @@ async function loadInvitations(user){
   const idText=document.createElement("p");
   idText.className="small";
   idText.textContent="Invitation ID: "+item.id;
+  const editorByTemplate={
+   "card-01":"cards/card-01/editor.html",
+   "card-02":"cards/card-02/editor.html",
+   "card-03":"cards/card-03/editor.html"
+  };
+  const editorUrl=editorByTemplate[item.template];
   div.appendChild(heading);
   div.appendChild(idText);
+  if(editorUrl){
+   const openLink=document.createElement("a");
+   openLink.href=editorUrl+"?id="+encodeURIComponent(item.id);
+   openLink.textContent="Open and edit invitation";
+   openLink.className="btn";
+   openLink.style.display="inline-block";
+   openLink.style.marginTop="10px";
+   openLink.style.textDecoration="none";
+   div.appendChild(openLink);
+  }else{
+   const unavailable=document.createElement("p");
+   unavailable.className="small";
+   unavailable.textContent="Editor link unavailable for this invitation design. Contact the studio.";
+   div.appendChild(unavailable);
+  }
   list.appendChild(div);
  });
 }
