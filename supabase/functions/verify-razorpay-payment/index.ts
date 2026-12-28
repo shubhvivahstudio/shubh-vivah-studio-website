@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "https://dipeshyogi439-ai.github.io",
+  "Access-Control-Allow-Origin": "https://shubhvivahstudio.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -28,7 +28,10 @@ Deno.serve(async (req) => {
     const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const keyId = Deno.env.get("RAZORPAY_KEY_ID");
     const secret = Deno.env.get("RAZORPAY_KEY_SECRET");
-    if (!url || !anon || !service || !keyId || !secret) return json({ error: "Payment service configuration missing" }, 500);
+    const inviteSecret = Deno.env.get("INVITE_WEBHOOK_SECRET");
+    if (!url || !anon || !service || !keyId || !secret || !inviteSecret || inviteSecret.length < 32) {
+      return json({ error: "Payment service configuration missing" }, 500);
+    }
 
     const userClient = createClient(url, anon, { global: { headers: { Authorization: authorization } } });
     const { data: { user }, error: authError } = await userClient.auth.getUser();
@@ -52,12 +55,14 @@ Deno.serve(async (req) => {
 
     const admin = createClient(url, service);
     const { data: orderRow, error: rowError } = await admin.from("orders")
-      .select("id,customer_id,user_id,amount_paise,currency,razorpay_order_id,payment_status")
+      .select("id,customer_id,user_id,invitation_id,amount_paise,currency,razorpay_order_id,payment_status,design_name")
       .eq("id", localOrderId).eq("customer_id", user.id).single();
-    if (rowError || !orderRow || orderRow.razorpay_order_id !== orderId) {
-      return json({ error: "Order does not belong to this account" }, 403);
+    if (rowError || !orderRow || orderRow.razorpay_order_id !== orderId || !orderRow.invitation_id) {
+      return json({ error: "Order does not belong to this account or has no linked invitation" }, 403);
     }
-    if (orderRow.payment_status === "paid") return json({ verified: true, paid: true, message: "Payment already confirmed" });
+    if (orderRow.payment_status === "paid") {
+      return json({ verified: true, paid: true, invitationId: orderRow.invitation_id, message: "Payment already confirmed" });
+    }
 
     const basic = "Basic " + btoa(keyId + ":" + secret);
     const [orderRes, paymentRes] = await Promise.all([
@@ -80,12 +85,50 @@ Deno.serve(async (req) => {
       payment_status: "paid", status: "confirmed", order_status: "paid",
       razorpay_payment_id: paymentId,
     }).eq("id", localOrderId).eq("customer_id", user.id)
-      .eq("razorpay_order_id", orderId).select("id").single();
-    if (updateError || !updated) {
-      console.error("Order paid update failed", updateError?.message);
+      .eq("razorpay_order_id", orderId).eq("payment_status", "unpaid")
+      .select("id").maybeSingle();
+    if (updateError) {
+      console.error("Order paid update failed", updateError.message);
       return json({ error: "Payment received but order confirmation is pending. Contact support." }, 500);
     }
-    return json({ verified: true, paid: true, message: "Payment verified and order confirmed" });
+    if (!updated) {
+      const { data: current } = await admin.from("orders").select("payment_status")
+        .eq("id", localOrderId).eq("customer_id", user.id).maybeSingle();
+      if (current?.payment_status !== "paid") return json({ error: "Payment received but order confirmation is pending. Contact support." }, 500);
+      return json({ verified: true, paid: true, invitationId: orderRow.invitation_id, message: "Payment already confirmed" });
+    }
+
+    const guestPages: Record<string, string> = {
+      "Royal Red": "cards/card-01/index.html",
+      "Royal Emerald": "cards/card-02/index.html",
+      "Ivory Couture": "cards/card-03/index.html",
+    };
+    const guestPath = guestPages[orderRow.design_name];
+    if (guestPath) {
+      const inviteUrl = "https://shubhvivahstudio.github.io/shubh-vivah-studio-website/" +
+        guestPath + "?id=" + encodeURIComponent(orderRow.invitation_id);
+      const customerEmail = String(user.email ?? "").trim();
+      const customerName = String(user.user_metadata?.full_name ?? customerEmail).trim();
+      if (customerEmail) {
+        try {
+          const inviteRes = await fetch(url + "/functions/v1/send-invite", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-invite-secret": inviteSecret,
+            },
+            body: JSON.stringify({
+              toEmail: customerEmail, toName: customerName || customerEmail,
+              coupleName: "Your wedding invitation", inviteUrl,
+            }),
+          });
+          if (!inviteRes.ok) console.error("send-invite failed:", inviteRes.status, await inviteRes.text());
+        } catch (inviteErr) {
+          console.error("send-invite request error:", inviteErr);
+        }
+      }
+    }
+    return json({ verified: true, paid: true, invitationId: orderRow.invitation_id, message: "Payment verified and order confirmed" });
   } catch (error) {
     console.error("verify-razorpay-payment error", error);
     return json({ error: "Payment verification failed" }, 500);
