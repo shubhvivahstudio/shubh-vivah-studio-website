@@ -64,6 +64,28 @@ Deno.serve(async (req) => {
       if (invitationError || !invitation) return json({ error: "Selected invitation does not belong to this customer" }, 404);
       if (invitation.template !== templates[designName]) return json({ error: "Selected design does not match this invitation" }, 400);
 
+      const { data: priorOrders, error: priorOrderError } = await admin.from("orders")
+        .select("id,package_name,design_name,amount_paise,payment_status,status,order_status,razorpay_order_id")
+        .eq("customer_id", customerId).eq("invitation_id", invitationId)
+        .order("created_at", { ascending: false }).limit(10);
+      if (priorOrderError) return json({ error: "Existing payment requests could not be checked" }, 500);
+      const paidOrder = (priorOrders || []).find((row) =>
+        [row.payment_status, row.status, row.order_status].some((value) =>
+          ["paid", "captured", "verified", "completed", "confirmed"].includes(String(value || "").toLowerCase())
+        )
+      );
+      if (paidOrder) return json({ error: "This invitation already has a confirmed payment. Do not create another request." }, 409);
+      const pendingOrder = (priorOrders || []).find((row) =>
+        row.razorpay_order_id && !["paid", "captured", "verified", "completed", "confirmed"].includes(String(row.payment_status || "").toLowerCase())
+      );
+      if (pendingOrder) {
+        return json({
+          created: true, reused: true, localOrderId: pendingOrder.id,
+          packageName: pendingOrder.package_name, designName: pendingOrder.design_name,
+          amount: pendingOrder.amount_paise,
+        });
+      }
+
       const amount = amountRupees * 100;
       const rpResponse = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
