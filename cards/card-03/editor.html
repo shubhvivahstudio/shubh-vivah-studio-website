@@ -134,14 +134,29 @@
       const x = d && typeof d === "object" ? d : {};
       return { ...clone(DEFAULT_CFG), ...x, groom:{...clone(DEFAULT_CFG.groom),...(x.groom||{})}, bride:{...clone(DEFAULT_CFG.bride),...(x.bride||{})}, photos:{...clone(DEFAULT_CFG.photos),...(x.photos||{})}, gallery:Array.isArray(x.gallery)?x.gallery.filter(s=>typeof s==="string"):clone(DEFAULT_CFG.gallery), events:Array.isArray(x.events)?x.events.map(ev=>({...ev,images:Array.isArray(ev.images)?ev.images:[]})):clone(DEFAULT_CFG.events) };
     }
-    function setPreview(id,u){const img=$(id);if(img)img.src=typeof u==="string"&&/^https:\/\//i.test(u)?u:"";}
-    function fillForm(){
+    async function resolveMediaUrl(value){
+      if(typeof value!=="string"||!/^https:\/\//i.test(value))return "";
+      try{
+        const parsed=new URL(value),marker="/storage/v1/object/public/"+BUCKET+"/";
+        const at=parsed.pathname.indexOf(marker);
+        if(at<0)return value;
+        const path=decodeURIComponent(parsed.pathname.slice(at+marker.length));
+        if(!path||path.split("/").length<3)return "";
+        const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);
+        return error?"":data.signedUrl;
+      }catch(_){return "";}
+    }
+    async function setPreview(id,u){const img=$(id);if(img)img.src=await resolveMediaUrl(u);}
+    async function fillForm(){
       $("edGroomName").value=cfg.groom.name||""; $("edGroomParents").value=cfg.groom.parents||""; $("edGroomBio").value=cfg.groom.bio||"";
       $("edBrideName").value=cfg.bride.name||""; $("edBrideParents").value=cfg.bride.parents||""; $("edBrideBio").value=cfg.bride.bio||"";
       $("edTagline").value=cfg.tagline||""; $("edDateLabel").value=cfg.dateLabel||""; $("edDateISO").value=(cfg.weddingDateISO||"2027-04-12T00:00").slice(0,16);
       $("edCity").value=cfg.city||""; $("edState").value=cfg.state||""; $("edVenueNote").value=cfg.venueNote||"";
-      setPreview("previewCouple",cfg.photos.couple); setPreview("previewGarden",cfg.photos.garden); setPreview("previewGroom",cfg.groom.photo); setPreview("previewBride",cfg.bride.photo);
-      renderGallery(); renderEvents(); updatePaymentLockUI();
+      await Promise.all([
+        setPreview("previewCouple",cfg.photos.couple),setPreview("previewGarden",cfg.photos.garden),
+        setPreview("previewGroom",cfg.groom.photo),setPreview("previewBride",cfg.bride.photo)
+      ]);
+      await renderGallery(); renderEvents(); updatePaymentLockUI();
     }
     function collectForm(){
       cfg.groom.name=$("edGroomName").value.trim(); cfg.groom.parents=$("edGroomParents").value.trim(); cfg.groom.bio=$("edGroomBio").value.trim();
@@ -151,7 +166,7 @@
       cfg.events=Array.from($("eventsList").children).map(b=>({name:b.querySelector("[data-field=name]").value.trim(),tag:b.querySelector("[data-field=tag]").value.trim(),detail:b.querySelector("[data-field=detail]").value.trim(),date:b.querySelector("[data-field=date]").value.trim(),images:Array.isArray(b._eventImages)?b._eventImages:[]})).filter(e=>e.name);
       return cfg;
     }
-    function renderGallery(){const w=$("galleryPreview");w.replaceChildren();(cfg.gallery||[]).forEach((u,i)=>{const img=document.createElement("img");img.className="photo-preview";img.alt="Gallery "+(i+1);img.src=u;w.append(img);});}
+    async function renderGallery(){const w=$("galleryPreview");w.replaceChildren();const urls=await Promise.all((cfg.gallery||[]).map(resolveMediaUrl));urls.forEach((u,i)=>{const img=document.createElement("img");img.className="photo-preview";img.alt="Gallery "+(i+1);img.src=u;w.append(img);});}
     function makeField(l,v,f,p=""){const w=document.createElement("div");w.className="field";const lab=document.createElement("label");lab.className="lbl";lab.textContent=l;const i=document.createElement("input");i.className="inp";i.value=v||"";i.placeholder=p;i.maxLength=f==="detail"?500:180;i.dataset.field=f;w.append(lab,i);return w;}
     function renderEvents(){
       const w=$("eventsList");w.replaceChildren();
@@ -173,7 +188,7 @@
       if(!currentUser)throw new Error("Login required.");const out=[];
       for(const file of files){const blob=await compressImage(file);const id=cleanId($("edId").value)||"new-"+Date.now().toString(36);const path=currentUser.id+"/"+id+"/"+label+"-"+crypto.randomUUID()+".jpg";const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});if(error)throw new Error(error.message);const {data}=sb.storage.from(BUCKET).getPublicUrl(path);out.push(data.publicUrl);}return out;
     }
-    async function uploadSingle(i,t,p){const f=$(i).files?.[0];if(!f)return;try{setStatus("Uploading…");const [u]=await uploadFiles([f],t);if(t==="couple"){cfg.photos.couple=u;cfg.photos.couplePhone=u;}else if(t==="garden")cfg.photos.garden=u;else if(t==="groom")cfg.groom.photo=u;else cfg.bride.photo=u;setPreview(p,u);setStatus("Uploaded.");}catch(e){setStatus(e.message||String(e),true);}finally{$(i).value="";}}
+    async function uploadSingle(i,t,p){const f=$(i).files?.[0];if(!f)return;try{setStatus("Uploading…");const [u]=await uploadFiles([f],t);if(t==="couple"){cfg.photos.couple=u;cfg.photos.couplePhone=u;}else if(t==="garden")cfg.photos.garden=u;else if(t==="groom")cfg.groom.photo=u;else cfg.bride.photo=u;await setPreview(p,u);setStatus("Uploaded.");}catch(e){setStatus(e.message||String(e),true);}finally{$(i).value="";}}
     [["photoCouple","couple","previewCouple"],["photoGarden","garden","previewGarden"],["photoGroom","groom","previewGroom"],["photoBride","bride","previewBride"]].forEach(([i,t,p])=>$(i).addEventListener("change",()=>uploadSingle(i,t,p)));
     $("galleryFiles").addEventListener("change",async e=>{const files=Array.from(e.target.files||[]).slice(0,6);if(!files.length)return;try{setStatus("Uploading…");cfg.gallery=await uploadFiles(files,"gallery");renderGallery();setStatus("Uploaded.");}catch(err){setStatus(err.message||String(err),true);}finally{e.target.value="";}});
     async function refreshRole(){currentRole="customer";$("adminVideoBtn").classList.add("hidden");if(!currentUser)return;const {data,error}=await sb.from("profiles").select("role").eq("id",currentUser.id).maybeSingle();if(!error&&data&&["admin","owner"].includes(String(data.role||"").toLowerCase())){currentRole=String(data.role).toLowerCase();$("adminVideoBtn").classList.remove("hidden");}}
@@ -183,7 +198,7 @@
     $("loginBtn").addEventListener("click",()=>authAction("login"));$("signupBtn").addEventListener("click",()=>authAction("signup"));
     $("signOutBtn").addEventListener("click",async()=>{await sb.auth.signOut();loadedRecord=null;await setUser(null);});
     sb.auth.onAuthStateChange((_e,s)=>{Promise.resolve().then(()=>setUser(s?.user||null));});
-    async function loadCard(){if(!currentUser){showAuth(true);return;}const id=cleanId($("edId").value);if(!id)return;const {data,error}=await sb.from("invitations").select("id,user_id,template,data").eq("id",id).maybeSingle();if(error){setStatus("Load error: "+error.message,true);return;}if(!data){loadedRecord=null;await checkPaymentVerification(id);setStatus("Invitation not found or access denied.",true);return;}if(data.template&&data.template!=="card-03"){loadedRecord=null;await checkPaymentVerification(id);setStatus("This invitation uses another design. Open its matching editor from Dashboard.",true);return;}loadedRecord={id:data.id,user_id:data.user_id,template:data.template};cfg=mergeConfig(data.data);fillForm();await checkPaymentVerification(id);syncViewBtn(id);}
+    async function loadCard(){if(!currentUser){showAuth(true);return;}const id=cleanId($("edId").value);if(!id)return;const {data,error}=await sb.from("invitations").select("id,user_id,template,data").eq("id",id).maybeSingle();if(error){setStatus("Load error: "+error.message,true);return;}if(!data){loadedRecord=null;await checkPaymentVerification(id);setStatus("Invitation not found or access denied.",true);return;}if(data.template&&data.template!=="card-03"){loadedRecord=null;await checkPaymentVerification(id);setStatus("This invitation uses another design. Open its matching editor from Dashboard.",true);return;}loadedRecord={id:data.id,user_id:data.user_id,template:data.template};cfg=mergeConfig(data.data);await fillForm();await checkPaymentVerification(id);syncViewBtn(id);}
     function syncViewBtn(id){const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);$("viewBtn").href=u.href;}
     async function saveCard(){
       if(busy||!currentUser){showAuth(true);return false;}
@@ -198,7 +213,7 @@
     $("copyBtn").addEventListener("click",async()=>{if(!paymentVerified){setStatus("Verified payment ke bina Guest Link copy locked hai.",true);return;}const id=cleanId($("edId").value);if(!id)return;const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);try{await navigator.clipboard.writeText(u.href);setStatus("Copied!");}catch(_){}});
     $("loadBtn").addEventListener("click",loadCard);$("saveBtn").addEventListener("click",saveCard);$("edId").addEventListener("change",()=>checkPaymentVerification($("edId").value));
     $("addEventBtn").addEventListener("click",()=>{collectForm();cfg.events.push({name:"New Event",tag:"CELEBRATION",detail:"",date:"",images:[]});renderEvents();});
-    (async()=>{fillForm();const {data}=await sb.auth.getUser();await setUser(data?.user||null);const q=new URLSearchParams(location.search).get("id");if(q&&cleanId(q)){$("edId").value=q;if(currentUser)await loadCard();}})();
+    (async()=>{await fillForm();const {data}=await sb.auth.getUser();await setUser(data?.user||null);const q=new URLSearchParams(location.search).get("id");if(q&&cleanId(q)){$("edId").value=q;if(currentUser)await loadCard();}})();
   })();
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
