@@ -195,15 +195,27 @@
           const result = mode === 'login' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: getConfirmRedirectUrl() } });
           if (result.error) { msg.textContent = result.error.message; return; }
           if (!result.data.session) { msg.textContent = 'Account created. Email confirmation ke baad login karein.'; return; }
-          window.SVS_USER = result.data.user; await checkPaymentVerification(); wrap.remove();
+          window.SVS_USER = result.data.user;
+          const requestedId = $("invId").value.trim();
+          await checkPaymentVerification(requestedId);
+          if (requestedId) await loadFromSupabase();
+          wrap.remove();
         }
         wrap.querySelector('#svsLogin').onclick = () => finish('login'); wrap.querySelector('#svsSignup').onclick = () => finish('signup');
       }
 
       (async function () {
+        const qId = new URLSearchParams(window.location.search).get("id");
         const { data } = await sb.auth.getSession();
-        if (data.session) { window.SVS_USER = data.session.user; await checkPaymentVerification(); }
-        else { updatePaymentLockUI(); svsEditorAuth(); }
+        if (qId) $("invId").value = qId;
+        if (data.session) {
+          window.SVS_USER = data.session.user;
+          await checkPaymentVerification(qId || "");
+          if (qId) await loadFromSupabase();
+        } else {
+          updatePaymentLockUI();
+          svsEditorAuth();
+        }
       })();
 
       async function refreshOwnerVideoAccess() {
@@ -327,7 +339,7 @@
 
       fillForm(DEFAULTS);
       const qId = new URLSearchParams(window.location.search).get("id");
-      if (qId) { $("invId").value = qId; refreshGuestLink(); loadFromSupabase(); }
+      if (qId) { $("invId").value = qId; refreshGuestLink(); }
     })();
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
