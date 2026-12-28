@@ -215,9 +215,17 @@
     }
 
     (async function () {
+      const qId = new URLSearchParams(window.location.search).get('id');
+      if (qId) document.getElementById('edInviteId').value = qId;
       const { data } = await sb.auth.getSession();
-      if (data.session) { window.SVS_USER = data.session.user; await checkPaymentVerification(); }
-      else { updatePaymentLockUI(); svsEditorAuth(); }
+      if (data.session) {
+        window.SVS_USER = data.session.user;
+        await checkPaymentVerification(qId || '');
+        if (qId) await loadExistingCard();
+      } else {
+        updatePaymentLockUI();
+        svsEditorAuth();
+      }
     })();
     sb.auth.onAuthStateChange(async (_event, session) => { window.SVS_USER = session?.user || null; await checkPaymentVerification(); });
     function makeSvgPortrait(label) {
