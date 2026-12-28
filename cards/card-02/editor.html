@@ -171,11 +171,10 @@
         if (!window.SVS_USER) { updatePaymentLockUI(); return false; }
         const cleanId = String(inviteId || $("invId")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
         try {
-          let q = sb.from("payments").select("status, payment_status, invitation_id").eq("user_id", window.SVS_USER.id);
-          if (cleanId) q = q.eq("invitation_id", cleanId);
-          const res = await q.limit(10);
+          const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", window.SVS_USER.id).eq("design_name", "Royal Emerald");
+          const res = await q.limit(20);
           if (!res.error && Array.isArray(res.data)) {
-            window.SVS_PAYMENT_VERIFIED = res.data.some((row) => ["paid", "verified", "captured", "completed"].includes(String(row.status || row.payment_status || "").toLowerCase()));
+            window.SVS_PAYMENT_VERIFIED = res.data.some((row) => ["paid", "verified", "captured", "completed"].includes(String(row.payment_status || row.order_status || row.status || "").toLowerCase()));
           }
         } catch (_) { window.SVS_PAYMENT_VERIFIED = false; }
         updatePaymentLockUI();
