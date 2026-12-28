@@ -1,0 +1,77 @@
+-- Tie each customer payment to exactly one saved invitation.
+-- Existing order rows are preserved; the new column is nullable for historical compatibility.
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS invitation_id text;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'orders_invitation_id_fkey'
+      AND conrelid = 'public.orders'::regclass
+  ) THEN
+    ALTER TABLE public.orders
+      ADD CONSTRAINT orders_invitation_id_fkey
+      FOREIGN KEY (invitation_id)
+      REFERENCES public.invitations(id)
+      ON DELETE SET NULL;
+  END IF;
+END
+$$;
+
+CREATE INDEX IF NOT EXISTS orders_invitation_id_idx
+  ON public.orders(invitation_id);
+
+-- Public guest rendering is allowed only for owner-published legacy/demo invitations
+-- or for an invitation with a verified paid order linked to that exact invitation.
+CREATE OR REPLACE FUNCTION public.get_public_invitation(p_id text)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  invitation_data jsonb;
+BEGIN
+  IF p_id IS NULL OR length(p_id) > 200 THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT i.data
+    INTO invitation_data
+  FROM public.invitations AS i
+  WHERE i.id = p_id
+    AND (
+      EXISTS (
+        SELECT 1
+        FROM public.profiles AS p
+        WHERE p.id = i.user_id
+          AND p.role = 'admin'
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM public.orders AS o
+        WHERE o.invitation_id = i.id
+          AND o.customer_id = i.user_id
+          AND o.payment_status = 'paid'
+          AND o.currency = 'INR'
+          AND o.design_name = CASE i.template
+            WHEN 'card-01' THEN 'Royal Red'
+            WHEN 'card-02' THEN 'Royal Emerald'
+            WHEN 'card-03' THEN 'Ivory Couture'
+            ELSE ''
+          END
+      )
+    )
+  LIMIT 1;
+
+  RETURN invitation_data;
+END;
+$function$;
+
+-- Remove direct anonymous table reads; the guarded RPC is the only public read path.
+DROP POLICY IF EXISTS "Public guest invitation by exact id" ON public.invitations;
+REVOKE SELECT ON TABLE public.invitations FROM anon;
+REVOKE ALL ON FUNCTION public.get_public_invitation(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_public_invitation(text) TO anon, authenticated;
