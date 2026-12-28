@@ -305,7 +305,7 @@
         $("invId").value = payload.id; $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving…";
         try {
           const { error } = await sb.from("invitations").upsert({ ...payload, user_id: window.SVS_USER.id });
-          if (error) throw error; refreshGuestLink(); setStatus(window.SVS_PAYMENT_VERIFIED ? `Saved "${payload.id}"! Guest link unlocked.` : `Draft "${payload.id}" saved. Guest link payment verification ke baad unlock hoga.`, false);
+          if (error) throw error; await checkPaymentVerification(payload.id); refreshGuestLink(); setStatus(window.SVS_PAYMENT_VERIFIED ? `Saved "${payload.id}"! Guest link unlocked.` : `Draft "${payload.id}" saved. Guest link payment verification ke baad unlock hoga.`, false);
         } catch (_) { setStatus("Save fail hua. RLS policy ya photo size check karo.", true); }
         finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save Invitation"; updatePaymentLockUI(); }
       }
@@ -315,7 +315,7 @@
       $("groomPhoto").addEventListener("input", () => { $("groomPhotoPreview").src = $("groomPhoto").value.trim(); });
       $("bridePhoto").addEventListener("input", () => { $("bridePhotoPreview").src = $("bridePhoto").value.trim(); });
       $("addStoryBtn").addEventListener("click", () => { const cur = collectStory(); cur.push({ year: "2027", tag: `Chapter ${cur.length + 1}`, title: "New Moment", text: "" }); renderStory(cur); });
-      $("invId").addEventListener("input", refreshGuestLink);
+      $("invId").addEventListener("input", refreshGuestLink); $("invId").addEventListener("change", () => checkPaymentVerification(slugify($("invId").value)));
       $("loadBtn").addEventListener("click", loadFromSupabase);
       $("saveBtn").addEventListener("click", saveToSupabase);
       $("openGuestBtn").addEventListener("click", (e) => { if (!window.SVS_PAYMENT_VERIFIED) { e.preventDefault(); setStatus("Verified payment ke bina Guest Card locked hai.", true); } });
