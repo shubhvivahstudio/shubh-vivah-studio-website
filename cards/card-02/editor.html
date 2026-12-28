@@ -9,32 +9,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #12060b;
-      --surface: #1e0b13;
-      --surface-2: #2a101b;
-      --text: #fbf3e4;
-      --muted: #d6c0c6;
-      --gold: #dfb974;
-      --gold-light: #f6e2b6;
-      --border: rgba(223, 185, 116, 0.34);
+      --bg: #12060b; --surface: #1e0b13; --surface-2: #2a101b;
+      --text: #fbf3e4; --muted: #d6c0c6; --gold: #dfb974;
+      --gold-light: #f6e2b6; --border: rgba(223, 185, 116, 0.34);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      background: radial-gradient(circle at 50% 0%, #2d0c19 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      padding: 20px 14px 80px;
+      margin: 0; background: radial-gradient(circle at 50% 0%, #2d0c19 0%, var(--bg) 55%);
+      color: var(--text); font-family: "Plus Jakarta Sans", system-ui, sans-serif; padding: 20px 14px 80px;
     }
     .font-editorial { font-family: "Cormorant Garamond", Georgia, serif; }
     .font-crest { font-family: "Cinzel", Georgia, serif; }
     .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 18px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
     }
     h1 { margin: 4px 0 0; font-size: clamp(2rem, 6vw, 2.8rem); color: var(--gold-light); font-weight: 500; }
     h2 { margin: 0 0 12px; font-size: 1.65rem; color: var(--gold-light); font-weight: 500; }
@@ -44,76 +33,32 @@
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
     label { display: block; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
     input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font-size: 13px;
-      font-family: inherit;
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 13px; font-family: inherit;
     }
     input[type="file"] { padding: 8px; font-size: 12px; }
     select option { background: #1e0b13; color: #fbf3e4; }
     textarea { min-height: 68px; resize: vertical; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 11px 18px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      cursor: pointer;
-      background: linear-gradient(135deg, #f6e2b6, #c99b49);
-      color: #1c0810;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: 0; border-radius: 999px; padding: 11px 18px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+      background: linear-gradient(135deg, #f6e2b6, #c99b49); color: #1c0810;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-ghost { background: transparent; color: var(--gold-light); border: 1px solid var(--border); }
     .sub-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-      margin-top: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: grid; gap: 10px; margin-top: 10px;
     }
-    .thumb {
-            width: 100%;
-      max-height: 180px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.35);
-    }
-    .thumb-sm {
-      width: 96px;
-      height: 72px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.35);
-    }
+    .thumb { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); }
+    .thumb-sm { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); }
     .status { padding: 11px 14px; border-radius: 12px; font-size: 12px; display: none; }
     .status.show { display: block; }
     .status.ok { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.5); color: #bbf7d0; }
     .status.err { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.55); color: #fecaca; }
-    .link-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px dashed var(--border);
-      font-size: 12px;
-      word-break: break-all;
-      color: var(--gold-light);
-    }
+    .link-box { padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); border: 1px dashed var(--border); font-size: 12px; word-break: break-all; color: var(--gold-light); }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../config.js"></script>
@@ -133,51 +78,27 @@
     <div class="card">
       <h2 class="font-editorial">1. Invitation ID, Mantra &amp; Theme</h2>
       <div class="grid-3">
-        <div>
-          <label for="invId">Slug / Invitation ID</label>
-          <input id="invId" type="text" placeholder="e.g. aarav-priya" />
-        </div>
-        <div>
-          <label for="weddingDateISO">Countdown Date &amp; Time (ISO)</label>
-          <input id="weddingDateISO" type="text" placeholder="2028-01-22T11:30:00+05:30" />
-        </div>
-        <div>
-          <label for="weddingDateLabel">Display Date</label>
-          <input id="weddingDateLabel" type="text" placeholder="22 January 2028" />
-        </div>
+        <div><label for="invId">Slug / Invitation ID</label><input id="invId" type="text" placeholder="e.g. aarav-priya" /></div>
+        <div><label for="weddingDateISO">Countdown Date &amp; Time (ISO)</label><input id="weddingDateISO" type="text" placeholder="2028-01-22T11:30:00+05:30" /></div>
+        <div><label for="weddingDateLabel">Display Date</label><input id="weddingDateLabel" type="text" placeholder="22 January 2028" /></div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
-        <div>
-          <label for="cityLabel">City / State</label>
-          <input id="cityLabel" type="text" placeholder="Ujjain, Madhya Pradesh" />
-        </div>
-        <div>
-          <label for="videoUrl">Save The Date MP4 URL (Optional)</label>
-          <input id="videoUrl" type="url" placeholder="https://.../film.mp4" />
-        </div>
+        <div><label for="cityLabel">City / State</label><input id="cityLabel" type="text" placeholder="Ujjain, Madhya Pradesh" /></div>
+        <div><label for="videoUrl">Save The Date MP4 URL (Optional)</label><input id="videoUrl" type="url" placeholder="https://.../film.mp4" /></div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
-        <div>
-          <label for="mantraText">Top Mantra / Blessing</label>
-          <input id="mantraText" type="text" placeholder="॥ श्री गणेशाय नमः ॥" />
-        </div>
+        <div><label for="mantraText">Top Mantra / Blessing</label><input id="mantraText" type="text" placeholder="॥ श्री गणेशाय नमः ॥" /></div>
         <div>
           <label for="defaultTheme">Default Theme</label>
           <select id="defaultTheme">
-            <option value="emerald">Emerald &amp; Gold</option>
-            <option value="burgundy">Burgundy &amp; Gold</option>
-            <option value="ivory">Ivory &amp; Champagne</option>
-            <option value="midnight">Midnight Blue</option>
-            <option value="rosegold">Rose Gold</option>
-            <option value="pastel">Pastel Floral</option>
-            <option value="redpalace">Red Palace</option>
-            <option value="classic">Classic Indian</option>
+            <option value="emerald">Emerald &amp; Gold</option><option value="burgundy">Burgundy &amp; Gold</option>
+            <option value="ivory">Ivory &amp; Champagne</option><option value="midnight">Midnight Blue</option>
+            <option value="rosegold">Rose Gold</option><option value="pastel">Pastel Floral</option>
+            <option value="redpalace">Red Palace</option><option value="classic">Classic Indian</option>
           </select>
         </div>
       </div>
-            <div class="row" style="margin-top:12px;">
-        <button id="loadBtn" type="button" class="btn btn-ghost">Load Existing ID from Supabase</button>
-      </div>
+      <div class="row" style="margin-top:12px;"><button id="loadBtn" type="button" class="btn btn-ghost">Load Existing ID from Supabase</button></div>
     </div>
 
     <div class="card">
@@ -187,11 +108,7 @@
           <div class="eyebrow">Groom</div>
           <div><label for="groomName">Name</label><input id="groomName" type="text" /></div>
           <div><label for="groomParents">Parents Line</label><input id="groomParents" type="text" /></div>
-          <div>
-            <label for="groomPhotoFile">Pick From Phone Gallery</label>
-            <input id="groomPhotoFile" type="file" accept="image/*" />
-            <img id="groomPhotoPreview" class="thumb" style="margin-top:8px;" alt="Groom preview" />
-          </div>
+          <div><label for="groomPhotoFile">Pick From Phone Gallery</label><input id="groomPhotoFile" type="file" accept="image/*" /><img id="groomPhotoPreview" class="thumb" style="margin-top:8px;" alt="Groom preview" /></div>
           <div><label for="groomPhoto">Or Photo URL (Optional)</label><input id="groomPhoto" type="text" /></div>
           <div><label for="groomBio">Short Bio</label><textarea id="groomBio"></textarea></div>
         </div>
@@ -199,11 +116,7 @@
           <div class="eyebrow">Bride</div>
           <div><label for="brideName">Name</label><input id="brideName" type="text" /></div>
           <div><label for="brideParents">Parents Line</label><input id="brideParents" type="text" /></div>
-          <div>
-            <label for="bridePhotoFile">Pick From Phone Gallery</label>
-            <input id="bridePhotoFile" type="file" accept="image/*" />
-            <img id="bridePhotoPreview" class="thumb" style="margin-top:8px;" alt="Bride preview" />
-          </div>
+          <div><label for="bridePhotoFile">Pick From Phone Gallery</label><input id="bridePhotoFile" type="file" accept="image/*" /><img id="bridePhotoPreview" class="thumb" style="margin-top:8px;" alt="Bride preview" /></div>
           <div><label for="bridePhoto">Or Photo URL (Optional)</label><input id="bridePhoto" type="text" /></div>
           <div><label for="brideBio">Short Bio</label><textarea id="brideBio"></textarea></div>
         </div>
@@ -211,30 +124,22 @@
     </div>
 
     <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <h2 class="font-editorial" style="margin:0;">3. Our Story Timeline</h2>
-        <button id="addStoryBtn" type="button" class="btn btn-ghost">+ Add Milestone</button>
-      </div>
+      <div class="row" style="justify-content:space-between;"><h2 class="font-editorial" style="margin:0;">3. Our Story Timeline</h2><button id="addStoryBtn" type="button" class="btn btn-ghost">+ Add Milestone</button></div>
       <div id="storyList"></div>
     </div>
 
-    <div class="card">
-      <h2 class="font-editorial">4. 5 Wedding Ceremonies (Gallery + Maps + Swatch)</h2>
-      <div id="functionsList"></div>
-    </div>
+    <div class="card"><h2 class="font-editorial">4. 5 Wedding Ceremonies (Gallery + Maps + Swatch)</h2><div id="functionsList"></div></div>
 
     <div class="card">
       <h2 class="font-editorial">5. Publish Guest Link</h2>
+      <p id="paymentStatusBadge" class="muted" style="margin-bottom:8px;">Payment Status: Checking...</p>
       <div id="statusBox" class="status" role="status" aria-live="polite"></div>
       <div class="row" style="margin-top:10px;">
         <button id="saveBtn" type="button" class="btn">Save &amp; Publish to Supabase</button>
         <button id="copyGuestBtn" type="button" class="btn btn-ghost">Copy Guest Link</button>
         <button id="adminVideoBtn" type="button" class="btn btn-ghost" hidden>Owner/Admin Video Studio</button>
       </div>
-      <div style="margin-top:12px;">
-        <label>Customer Guest Link (No Edit Controls)</label>
-        <div id="guestLinkBox" class="link-box"></div>
-      </div>
+      <div style="margin-top:12px;"><label>Customer Guest Link (No Edit Controls)</label><div id="guestLinkBox" class="link-box"></div></div>
     </div>
   </div>
     <script>
@@ -244,65 +149,77 @@
       const cfg = window.SVS_CONFIG || {};
       if (!cfg.supabaseUrl || !cfg.supabasePublishableKey) throw new Error('Supabase config.js missing');
       const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabasePublishableKey);
-    // Shubh Vivah Studio: editor access requires a verified customer session.
-    window.SVS_USER = null;
-    function svsEditorAuth() {
-      if (document.getElementById('svsEditorAuth')) return;
-      const wrap=document.createElement('div'); wrap.id='svsEditorAuth';
-      wrap.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(10,4,8,.96);display:grid;place-items:center;padding:18px;font-family:Arial,sans-serif';
-      wrap.innerHTML='<div style="width:min(420px,100%);background:#24121b;border:1px solid #c7a45b;border-radius:18px;padding:24px;color:#fff"><h2 style="color:#f2d99a;margin:0 0 8px">Customer / Owner Login Required</h2><p style="font-size:13px;line-height:1.5;color:#ddd;margin:0 0 16px">Customer ya Owner/Admin account se login karein. Invitation private rahegi.</p><input id="svsAuthEmail" type="email" placeholder="Email address" autocomplete="email" style="box-sizing:border-box;width:100%;padding:13px;margin:6px 0;background:#120910;color:white;border:1px solid #92734a;border-radius:8px"><input id="svsAuthPass" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" style="box-sizing:border-box;width:100%;padding:13px;margin:6px 0;background:#120910;color:white;border:1px solid #92734a;border-radius:8px"><div style="display:flex;gap:8px;margin-top:12px"><button id="svsLogin" style="flex:1;padding:12px;background:#d8b66c;border:0;border-radius:8px;font-weight:bold">Login</button><button id="svsSignup" style="flex:1;padding:12px;background:transparent;color:#f2d99a;border:1px solid #d8b66c;border-radius:8px">Create account</button></div><p id="svsAuthMsg" style="font-size:12px;color:#f4d58b;line-height:1.5"></p><a href="../../saved.html" style="color:#e9d39f;font-size:12px">Open Customer Portal</a></div>';
-      document.body.appendChild(wrap);
-      const msg=wrap.querySelector('#svsAuthMsg');
-      async function finish(mode){const email=wrap.querySelector('#svsAuthEmail').value.trim();const password=wrap.querySelector('#svsAuthPass').value;if(!email||!password){msg.textContent='Email aur password bharein.';return;}msg.textContent='Please wait...';let result=mode==='login'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});if(result.error){msg.textContent=result.error.message;return;}if(!result.data.session){msg.textContent='Account created. Email confirmation ke baad login karein.';return;}window.SVS_USER=result.data.user;wrap.remove();}
-      wrap.querySelector('#svsLogin').onclick=()=>finish('login');wrap.querySelector('#svsSignup').onclick=()=>finish('signup');
-    }
-    (async function(){const {data}=await sb.auth.getSession();if(data.session){window.SVS_USER=data.session.user;}else{svsEditorAuth();}})();
-    sb.auth.onAuthStateChange((_event,session)=>{window.SVS_USER=session?.user||null;});
+      window.SVS_USER = null;
+      window.SVS_PAYMENT_VERIFIED = false;
 
-    // Owner-only access to the main Video Studio. Customer accounts never see this control.
-    async function refreshOwnerVideoAccess() {
-      const button = document.getElementById("adminVideoBtn");
-      if (!button) return;
-            button.hidden = true;
-      const user = window.SVS_USER;
-      if (!user) return;
-      try {
-        const { data: profile, error } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
-        if (!error && profile && String(profile.role || "").toLowerCase() === "admin") button.hidden = false;
-      } catch (_) { button.hidden = true; }
-    }
-    document.getElementById("adminVideoBtn").addEventListener("click", async () => {
-      await refreshOwnerVideoAccess();
-      if (!document.getElementById("adminVideoBtn").hidden) window.location.href = "../../index%20(3).html";
-      else setStatus("Owner/Admin access required.", true);
-    });
-    refreshOwnerVideoAccess();
-    sb.auth.onAuthStateChange((_event,session)=>{
-      window.SVS_USER=session?.user||null;
+      function getConfirmRedirectUrl() { return new URL("../../confirm.html", window.location.href).toString(); }
+
+      function updatePaymentLockUI() {
+        const verified = Boolean(window.SVS_PAYMENT_VERIFIED);
+        if ($("paymentStatusBadge")) $("paymentStatusBadge").textContent = verified ? "Payment Verified — Save & Guest Link Unlocked" : "Payment Pending — Save & Guest Link Locked until verified";
+        if ($("saveBtn")) $("saveBtn").disabled = !verified;
+        if ($("copyGuestBtn")) $("copyGuestBtn").disabled = !verified;
+        if ($("openGuestBtn")) {
+          $("openGuestBtn").setAttribute("aria-disabled", String(!verified));
+          $("openGuestBtn").style.pointerEvents = verified ? "auto" : "none";
+          $("openGuestBtn").style.opacity = verified ? "1" : "0.55";
+        }
+      }
+
+      async function checkPaymentVerification(inviteId) {
+        window.SVS_PAYMENT_VERIFIED = false;
+        if (!window.SVS_USER) { updatePaymentLockUI(); return false; }
+        const cleanId = String(inviteId || $("invId")?.value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+        try {
+          let q = sb.from("payments").select("status, payment_status, invitation_id").eq("user_id", window.SVS_USER.id);
+          if (cleanId) q = q.eq("invitation_id", cleanId);
+          const res = await q.limit(10);
+          if (!res.error && Array.isArray(res.data)) {
+            window.SVS_PAYMENT_VERIFIED = res.data.some((row) => ["paid", "verified", "captured", "completed"].includes(String(row.status || row.payment_status || "").toLowerCase()));
+          }
+        } catch (_) { window.SVS_PAYMENT_VERIFIED = false; }
+        updatePaymentLockUI();
+        return window.SVS_PAYMENT_VERIFIED;
+      }
+
+      function svsEditorAuth() {
+        if (document.getElementById('svsEditorAuth')) return;
+        const wrap = document.createElement('div'); wrap.id = 'svsEditorAuth';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(10,4,8,.96);display:grid;place-items:center;padding:18px;font-family:Arial,sans-serif';
+        wrap.innerHTML = '<div style="width:min(420px,100%);background:#24121b;border:1px solid #c7a45b;border-radius:18px;padding:24px;color:#fff"><h2 style="color:#f2d99a;margin:0 0 8px">Customer / Owner Login Required</h2><p style="font-size:13px;line-height:1.5;color:#ddd;margin:0 0 16px">Customer ya Owner/Admin account se login karein. Invitation private rahegi.</p><input id="svsAuthEmail" type="email" placeholder="Email address" autocomplete="email" style="box-sizing:border-box;width:100%;padding:13px;margin:6px 0;background:#120910;color:white;border:1px solid #92734a;border-radius:8px"><input id="svsAuthPass" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" style="box-sizing:border-box;width:100%;padding:13px;margin:6px 0;background:#120910;color:white;border:1px solid #92734a;border-radius:8px"><div style="display:flex;gap:8px;margin-top:12px"><button id="svsLogin" style="flex:1;padding:12px;background:#d8b66c;border:0;border-radius:8px;font-weight:bold">Login</button><button id="svsSignup" style="flex:1;padding:12px;background:transparent;color:#f2d99a;border:1px solid #d8b66c;border-radius:8px">Create account</button></div><p id="svsAuthMsg" style="font-size:12px;color:#f4d58b;line-height:1.5"></p><a href="../../saved.html" style="color:#e9d39f;font-size:12px">Open Customer Portal</a></div>';
+        document.body.appendChild(wrap);
+        const msg = wrap.querySelector('#svsAuthMsg');
+        async function finish(mode) {
+          const email = wrap.querySelector('#svsAuthEmail').value.trim(); const password = wrap.querySelector('#svsAuthPass').value;
+          if (!email || !password) { msg.textContent = 'Email aur password bharein.'; return; }
+          msg.textContent = 'Please wait...';
+          const result = mode === 'login' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: getConfirmRedirectUrl() } });
+          if (result.error) { msg.textContent = result.error.message; return; }
+          if (!result.data.session) { msg.textContent = 'Account created. Email confirmation ke baad login karein.'; return; }
+          window.SVS_USER = result.data.user; await checkPaymentVerification(); wrap.remove();
+        }
+        wrap.querySelector('#svsLogin').onclick = () => finish('login'); wrap.querySelector('#svsSignup').onclick = () => finish('signup');
+      }
+
+      (async function () {
+        const { data } = await sb.auth.getSession();
+        if (data.session) { window.SVS_USER = data.session.user; await checkPaymentVerification(); }
+        else { updatePaymentLockUI(); svsEditorAuth(); }
+      })();
+
+      async function refreshOwnerVideoAccess() {
+        const button = $("adminVideoBtn"); if (!button) return; button.hidden = true;
+        const user = window.SVS_USER; if (!user) return;
+        try { const { data: profile, error } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle(); if (!error && profile && String(profile.role || "").toLowerCase() === "admin") button.hidden = false; } catch (_) { button.hidden = true; }
+      }
+      $("adminVideoBtn").addEventListener("click", async () => { await refreshOwnerVideoAccess(); if (!$("adminVideoBtn").hidden) window.location.href = "../../index%20(3).html"; else setStatus("Owner/Admin access required.", true); });
       refreshOwnerVideoAccess();
-    });
-
+      sb.auth.onAuthStateChange(async (_event, session) => { window.SVS_USER = session?.user || null; await checkPaymentVerification(); refreshOwnerVideoAccess(); });
 
       const DEFAULTS = {
-        id: "aarav-priya",
-        weddingDateISO: "2028-01-22T11:30:00+05:30",
-        weddingDateLabel: "22 January 2028",
-        cityLabel: "Ujjain, Madhya Pradesh",
-        videoUrl: "",
-        mantra: "॥ श्री गणेशाय नमः ॥",
-        theme: "emerald",
-        groom: {
-          name: "Aarav Sharma",
-          parents: "Son of Mr. Rajesh & Mrs. Kavita Sharma",
-          bio: "An architect by craft and a storyteller at heart, bringing warmth, devotion, and quiet grace.",
-          photo: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85"
-        },
-        bride: {
-          name: "Priya Verma",
-          parents: "Daughter of Mr. Anil & Mrs. Meera Verma",
-          bio: "Radiant, poised, and rooted in sacred Indian heritage, turning every celebration into a memory.",
-          photo: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85"
-        },
+        id: "aarav-priya", weddingDateISO: "2028-01-22T11:30:00+05:30", weddingDateLabel: "22 January 2028", cityLabel: "Ujjain, Madhya Pradesh", videoUrl: "", mantra: "॥ श्री गणेशाय नमः ॥", theme: "emerald",
+        groom: { name: "Aarav Sharma", parents: "Son of Mr. Rajesh & Mrs. Kavita Sharma", bio: "An architect by craft and a storyteller at heart, bringing warmth, devotion, and quiet grace.", photo: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85" },
+        bride: { name: "Priya Verma", parents: "Daughter of Mr. Anil & Mrs. Meera Verma", bio: "Radiant, poised, and rooted in sacred Indian heritage, turning every celebration into a memory.", photo: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" },
         story: [
           { year: "2023", tag: "Chapter I", title: "First Meeting", text: "A quiet evening over monsoon coffee turned into four effortless hours of laughter." },
           { year: "2024", tag: "Chapter II", title: "First Date", text: "Golden hour walks, shared playlists, and the quiet certainty of forever." },
@@ -317,302 +234,105 @@
           { name: "Reception", date: "22 Jan 2028 · 07:30 PM", startISO: "2028-01-22T19:30:00+05:30", endISO: "2028-01-22T23:30:00+05:30", venue: "Royal Palace Terrace Greens, Ujjain", dress: "Midnight Black Tie & Gold", swatch: "#1e3a8a", img: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80", map: "https://www.google.com/maps/search/?api=1&query=Dewas+Road+Ujjain+Madhya+Pradesh" }
         ]
       };
-
-      function esc(v) {
-        return String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      }
-
-      function slugify(v) {
-        return String(v || "").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "card-02-invite";
-      }
-
-      function setStatus(msg, isErr) {
-        const box = $("statusBox");
-        box.textContent = msg;
-        box.className = "status show " + (isErr ? "err" : "ok");
-      }
-
+            function esc(v) { return String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+      function slugify(v) { return String(v || "").toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "card-02-invite"; }
+      function setStatus(msg, isErr) { const box = $("statusBox"); box.textContent = msg; box.className = "status show " + (isErr ? "err" : "ok"); }
       function fileToCompressedDataUrl(file, maxSide, quality) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
-              const canvas = document.createElement("canvas");
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL("image/jpeg", quality));
-            };
-            img.onerror = reject;
-            img.src = reader.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-                  });
+          reader.onload = () => { const img = new Image(); img.onload = () => { const s = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1)); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s)); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL("image/jpeg", quality)); }; img.onerror = reject; img.src = reader.result; };
+          reader.onerror = reject; reader.readAsDataURL(file);
+        });
       }
-
-      function guestUrlFor(id) {
-        const base = window.location.href.replace(/editor\.html(?:\?.*)?$/i, "index.html");
-        return `${base}?id=${encodeURIComponent(id)}`;
-      }
-
-      function refreshGuestLink() {
-        const id = slugify($("invId").value);
-        const url = guestUrlFor(id);
-        $("guestLinkBox").textContent = url;
-        $("openGuestBtn").href = url;
-      }
+      function guestUrlFor(id) { return `${window.location.href.replace(/editor\.html(?:\?.*)?$/i, "index.html")}?id=${encodeURIComponent(id)}`; }
+      function refreshGuestLink() { const url = guestUrlFor(slugify($("invId").value)); $("guestLinkBox").textContent = url; $("openGuestBtn").href = url; }
 
       function renderStory(items) {
-        const list = $("storyList");
-        list.innerHTML = "";
+        const list = $("storyList"); list.innerHTML = "";
         items.forEach((m, idx) => {
-          const box = document.createElement("div");
-          box.className = "sub-card";
-          box.innerHTML = `
-            <div class="grid-3">
-              <div><label>Year</label><input data-s="year" value="${esc(m.year)}" /></div>
-              <div><label>Tag</label><input data-s="tag" value="${esc(m.tag)}" /></div>
-              <div><label>Title</label><input data-s="title" value="${esc(m.title)}" /></div>
-            </div>
-            <div><label>Story Text</label><textarea data-s="text">${esc(m.text)}</textarea></div>
-            ${items.length > 1 ? `<div class="row"><button type="button" data-del="${idx}" class="btn btn-ghost" style="padding:7px 14px;">Remove</button></div>` : ""}
-          `;
-          const del = box.querySelector("[data-del]");
-          if (del) {
-            del.addEventListener("click", () => {
-              const cur = collectStory();
-              cur.splice(idx, 1);
-              renderStory(cur);
-            });
-          }
+          const box = document.createElement("div"); box.className = "sub-card";
+          box.innerHTML = `<div class="grid-3"><div><label>Year</label><input data-s="year" value="${esc(m.year)}" /></div><div><label>Tag</label><input data-s="tag" value="${esc(m.tag)}" /></div><div><label>Title</label><input data-s="title" value="${esc(m.title)}" /></div></div><div><label>Story Text</label><textarea data-s="text">${esc(m.text)}</textarea></div>${items.length > 1 ? `<div class="row"><button type="button" data-del="${idx}" class="btn btn-ghost" style="padding:7px 14px;">Remove</button></div>` : ""}`;
+          const del = box.querySelector("[data-del]"); if (del) del.addEventListener("click", () => { const cur = collectStory(); cur.splice(idx, 1); renderStory(cur); });
           list.appendChild(box);
         });
       }
-
-      function collectStory() {
-        return Array.from($("storyList").querySelectorAll(".sub-card")).map((card) => ({
-          year: card.querySelector('[data-s="year"]').value.trim(),
-          tag: card.querySelector('[data-s="tag"]').value.trim(),
-          title: card.querySelector('[data-s="title"]').value.trim(),
-          text: card.querySelector('[data-s="text"]').value.trim()
-        }));
-      }
+      function collectStory() { return Array.from($("storyList").querySelectorAll(".sub-card")).map((card) => ({ year: card.querySelector('[data-s="year"]').value.trim(), tag: card.querySelector('[data-s="tag"]').value.trim(), title: card.querySelector('[data-s="title"]').value.trim(), text: card.querySelector('[data-s="text"]').value.trim() })); }
 
       function renderFunctions(items) {
-        const list = $("functionsList");
-        list.innerHTML = "";
+        const list = $("functionsList"); list.innerHTML = "";
         items.forEach((ev, idx) => {
-          const box = document.createElement("div");
-          box.className = "sub-card";
-          box.dataset.fnIdx = String(idx);
-          box.innerHTML = `
-            <div class="grid-2">
-              <div><label>Ceremony Name</label><input data-f="name" value="${esc(ev.name)}" /></div>
-              <div><label>Date &amp; Time Label</label><input data-f="date" value="${esc(ev.date)}" /></div>
-            </div>
-            <div class="grid-2">
-              <div><label>Venue</label><input data-f="venue" value="${esc(ev.venue)}" /></div>
-              <div><label>Dress Code</label><input data-f="dress" value="${esc(ev.dress)}" /></div>
-            </div>
-            <div class="row">
-              <img data-f-preview class="thumb-sm" src="${esc(ev.img || "")}" alt="${esc(ev.name)} preview" />
-              <div style="flex:1;min-width:190px;">
-                <label>Pick Ceremony Photo From Gallery</label>
-                <input type="file" accept="image/*" data-f-file />
-              </div>
-            </div>
-            <div class="grid-3">
-              <div><label>Swatch Hex</label><input data-f="swatch" value="${esc(ev.swatch || "#d9b879")}" /></div>
-              <div><label>Photo URL (Optional)</label><input data-f="img" value="${esc(ev.img || "")}" /></div>
-              <div><label>Google Maps URL</label><input data-f="map" value="${esc(ev.map || "")}" /></div>
-            </div>
-          `;
-          const fileInput = box.querySelector("[data-f-file]");
-          const imgInput = box.querySelector('[data-f="img"]');
-          const preview = box.querySelector("[data-f-preview]");
-          fileInput.addEventListener("change", async (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            try {
-              const dataUrl = await fileToCompressedDataUrl(file, 960, 0.78);
-                            imgInput.value = dataUrl;
-              preview.src = dataUrl;
-              setStatus(`${ev.name || "Ceremony"} photo gallery se load ho gayi. Save dabao.`, false);
-            } catch (_) {
-              setStatus("Photo load nahi ho saki. Dusri image try karo.", true);
-            }
-          });
+          const box = document.createElement("div"); box.className = "sub-card"; box.dataset.fnIdx = String(idx);
+          box.innerHTML = `<div class="grid-2"><div><label>Ceremony Name</label><input data-f="name" value="${esc(ev.name)}" /></div><div><label>Date &amp; Time Label</label><input data-f="date" value="${esc(ev.date)}" /></div></div><div class="grid-2"><div><label>Venue</label><input data-f="venue" value="${esc(ev.venue)}" /></div><div><label>Dress Code</label><input data-f="dress" value="${esc(ev.dress)}" /></div></div><div class="row"><img data-f-preview class="thumb-sm" src="${esc(ev.img || "")}" alt="${esc(ev.name)} preview" /><div style="flex:1;min-width:190px;"><label>Pick Ceremony Photo From Gallery</label><input type="file" accept="image/*" data-f-file /></div></div><div class="grid-3"><div><label>Swatch Hex</label><input data-f="swatch" value="${esc(ev.swatch || "#d9b879")}" /></div><div><label>Photo URL (Optional)</label><input data-f="img" value="${esc(ev.img || "")}" /></div><div><label>Google Maps URL</label><input data-f="map" value="${esc(ev.map || "")}" /></div></div>`;
+          const fileInput = box.querySelector("[data-f-file]"); const imgInput = box.querySelector('[data-f="img"]'); const preview = box.querySelector("[data-f-preview]");
+          fileInput.addEventListener("change", async (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; try { const d = await fileToCompressedDataUrl(file, 960, 0.78); imgInput.value = d; preview.src = d; setStatus(`${ev.name || "Ceremony"} photo gallery se load ho gayi. Save dabao.`, false); } catch (_) { setStatus("Photo load nahi ho saki.", true); } });
           imgInput.addEventListener("input", () => { preview.src = imgInput.value.trim(); });
           list.appendChild(box);
         });
       }
-            function fillForm(d) {
-        $("invId").value = d.id || DEFAULTS.id;
-        $("weddingDateISO").value = d.weddingDateISO || DEFAULTS.weddingDateISO;
-        $("weddingDateLabel").value = d.weddingDateLabel || DEFAULTS.weddingDateLabel;
-        $("cityLabel").value = d.cityLabel || DEFAULTS.cityLabel;
-        $("videoUrl").value = d.videoUrl || "";
-        $("mantraText").value = d.mantra || DEFAULTS.mantra;
-        $("defaultTheme").value = d.theme || DEFAULTS.theme;
 
-        const gPhoto = (d.groom && d.groom.photo) || DEFAULTS.groom.photo;
-        const bPhoto = (d.bride && d.bride.photo) || DEFAULTS.bride.photo;
-        $("groomName").value = (d.groom && d.groom.name) || DEFAULTS.groom.name;
-        $("groomParents").value = (d.groom && d.groom.parents) || DEFAULTS.groom.parents;
-        $("groomPhoto").value = gPhoto;
-        $("groomPhotoPreview").src = gPhoto;
-        $("groomBio").value = (d.groom && d.groom.bio) || DEFAULTS.groom.bio;
-
-        $("brideName").value = (d.bride && d.bride.name) || DEFAULTS.bride.name;
-        $("brideParents").value = (d.bride && d.bride.parents) || DEFAULTS.bride.parents;
-        $("bridePhoto").value = bPhoto;
-        $("bridePhotoPreview").src = bPhoto;
-        $("brideBio").value = (d.bride && d.bride.bio) || DEFAULTS.bride.bio;
-
-        renderStory(Array.isArray(d.story) && d.story.length ? d.story : DEFAULTS.story);
-        renderFunctions(Array.isArray(d.functions) && d.functions.length ? d.functions : DEFAULTS.functions);
-        refreshGuestLink();
+      function fillForm(d) {
+        $("invId").value = d.id || DEFAULTS.id; $("weddingDateISO").value = d.weddingDateISO || DEFAULTS.weddingDateISO; $("weddingDateLabel").value = d.weddingDateLabel || DEFAULTS.weddingDateLabel;
+        $("cityLabel").value = d.cityLabel || DEFAULTS.cityLabel; $("videoUrl").value = d.videoUrl || ""; $("mantraText").value = d.mantra || DEFAULTS.mantra; $("defaultTheme").value = d.theme || DEFAULTS.theme;
+        const gPhoto = (d.groom && d.groom.photo) || DEFAULTS.groom.photo; const bPhoto = (d.bride && d.bride.photo) || DEFAULTS.bride.photo;
+        $("groomName").value = (d.groom && d.groom.name) || DEFAULTS.groom.name; $("groomParents").value = (d.groom && d.groom.parents) || DEFAULTS.groom.parents; $("groomPhoto").value = gPhoto; $("groomPhotoPreview").src = gPhoto; $("groomBio").value = (d.groom && d.groom.bio) || DEFAULTS.groom.bio;
+        $("brideName").value = (d.bride && d.bride.name) || DEFAULTS.bride.name; $("brideParents").value = (d.bride && d.bride.parents) || DEFAULTS.bride.parents; $("bridePhoto").value = bPhoto; $("bridePhotoPreview").src = bPhoto; $("brideBio").value = (d.bride && d.bride.bio) || DEFAULTS.bride.bio;
+        renderStory(Array.isArray(d.story) && d.story.length ? d.story : DEFAULTS.story); renderFunctions(Array.isArray(d.functions) && d.functions.length ? d.functions : DEFAULTS.functions); refreshGuestLink(); updatePaymentLockUI();
       }
 
       function collectPayload() {
-        const id = slugify($("invId").value);
-        const baseFns = DEFAULTS.functions;
+        const id = slugify($("invId").value); const baseFns = DEFAULTS.functions;
         const functions = Array.from($("functionsList").querySelectorAll(".sub-card")).map((card, i) => {
           const base = baseFns[i] || baseFns[0];
-          return {
-            name: card.querySelector('[data-f="name"]').value.trim() || base.name,
-            date: card.querySelector('[data-f="date"]').value.trim() || base.date,
-            startISO: base.startISO,
-            endISO: base.endISO,
-            venue: card.querySelector('[data-f="venue"]').value.trim() || base.venue,
-            dress: card.querySelector('[data-f="dress"]').value.trim() || base.dress,
-            swatch: card.querySelector('[data-f="swatch"]').value.trim() || base.swatch,
-            img: card.querySelector('[data-f="img"]').value.trim() || base.img,
-            map: card.querySelector('[data-f="map"]').value.trim() || base.map
-          };
+          return { name: card.querySelector('[data-f="name"]').value.trim() || base.name, date: card.querySelector('[data-f="date"]').value.trim() || base.date, startISO: base.startISO, endISO: base.endISO, venue: card.querySelector('[data-f="venue"]').value.trim() || base.venue, dress: card.querySelector('[data-f="dress"]').value.trim() || base.dress, swatch: card.querySelector('[data-f="swatch"]').value.trim() || base.swatch, img: card.querySelector('[data-f="img"]').value.trim() || base.img, map: card.querySelector('[data-f="map"]').value.trim() || base.map };
         });
-        return {
-          id,
-          data: {
-            template: "card-02",
-            weddingDateISO: $("weddingDateISO").value.trim() || DEFAULTS.weddingDateISO,
-            weddingDateLabel: $("weddingDateLabel").value.trim() || DEFAULTS.weddingDateLabel,
-            cityLabel: $("cityLabel").value.trim() || DEFAULTS.cityLabel,
-            videoUrl: $("videoUrl").value.trim(),
-            mantra: $("mantraText").value.trim() || DEFAULTS.mantra,
-            theme: $("defaultTheme").value || DEFAULTS.theme,
-            groom: {
-              name: $("groomName").value.trim() || DEFAULTS.groom.name,
-              parents: $("groomParents").value.trim(),
-              photo: $("groomPhoto").value.trim() || DEFAULTS.groom.photo,
-              bio: $("groomBio").value.trim()
-            },
-            bride: {
-              name: $("brideName").value.trim() || DEFAULTS.bride.name,
-              parents: $("brideParents").value.trim(),
-              photo: $("bridePhoto").value.trim() || DEFAULTS.bride.photo,
-              bio: $("brideBio").value.trim()
-            },
-            story: collectStory(),
-            functions
-          }
-        };
+        return { id, data: { template: "card-02", weddingDateISO: $("weddingDateISO").value.trim() || DEFAULTS.weddingDateISO, weddingDateLabel: $("weddingDateLabel").value.trim() || DEFAULTS.weddingDateLabel, cityLabel: $("cityLabel").value.trim() || DEFAULTS.cityLabel, videoUrl: $("videoUrl").value.trim(), mantra: $("mantraText").value.trim() || DEFAULTS.mantra, theme: $("defaultTheme").value || DEFAULTS.theme, groom: { name: $("groomName").value.trim() || DEFAULTS.groom.name, parents: $("groomParents").value.trim(), photo: $("groomPhoto").value.trim() || DEFAULTS.groom.photo, bio: $("groomBio").value.trim() }, bride: { name: $("brideName").value.trim() || DEFAULTS.bride.name, parents: $("brideParents").value.trim(), photo: $("bridePhoto").value.trim() || DEFAULTS.bride.photo, bio: $("brideBio").value.trim() }, story: collectStory(), functions } };
       }
 
       async function loadFromSupabase() {
-        const id = slugify($("invId").value);
-        $("loadBtn").disabled = true;
+        const id = slugify($("invId").value); $("loadBtn").disabled = true;
         try {
           if (!window.SVS_USER) throw new Error("Please login first");
-                    const { data: row, error } = await sb.from("invitations").select("data").eq("id", id).single();
+          const { data: row, error } = await sb.from("invitations").select("data").eq("id", id).single();
           if (error || !row) throw error || new Error("Not found");
-          const rows = [row];
-          fillForm({ id, ...rows[0].data });
-          setStatus(`Loaded "${id}" from Supabase.`, false);
-        } catch (_) {
-          setStatus(`"${id}" Supabase mein nahi mila. Naya data bhar kar Save kar sakte ho.`, true);
-        } finally {
-          $("loadBtn").disabled = false;
-        }
+          fillForm({ id, ...row.data }); await checkPaymentVerification(id); setStatus(`Loaded "${id}" from Supabase.`, false);
+        } catch (_) { await checkPaymentVerification(id); setStatus(`"${id}" Supabase mein nahi mila.`, true); }
+        finally { $("loadBtn").disabled = false; }
       }
 
       async function saveToSupabase() {
         const payload = collectPayload();
         if (!window.SVS_USER) { setStatus("Please login first.", true); return; }
+        const paid = await checkPaymentVerification(payload.id);
+        if (!paid) { setStatus("Verified payment ke bina Save/Publish locked hai.", true); return; }
         if (!payload.id || payload.id === DEFAULTS.id) payload.id = "svs-" + crypto.randomUUID().replace(/-/g, "");
-        $("invId").value = payload.id;
-        $("saveBtn").disabled = true;
-        $("saveBtn").textContent = "Saving…";
+        $("invId").value = payload.id; $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving…";
         try {
-          if (!window.SVS_USER) throw new Error("Please login first");
           const { error } = await sb.from("invitations").upsert({ ...payload, user_id: window.SVS_USER.id });
-          if (error) throw error;
-          refreshGuestLink();
-          setStatus(`Saved "${payload.id}"! Customer ko neeche diya gaya guest link bhej sakte ho.`, false);
-        } catch (_) {
-          setStatus("Save fail hua. Photos thodi zyada badi ho sakti hain ya RLS policy check karo.", true);
-        } finally {
-          $("saveBtn").disabled = false;
-          $("saveBtn").textContent = "Save & Publish to Supabase";
-        }
+          if (error) throw error; refreshGuestLink(); setStatus(`Saved "${payload.id}"!`, false);
+        } catch (_) { setStatus("Save fail hua. RLS policy ya photo size check karo.", true); }
+        finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save & Publish to Supabase"; updatePaymentLockUI(); }
       }
 
-      $("groomPhotoFile").addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const dataUrl = await fileToCompressedDataUrl(file, 960, 0.8);
-          $("groomPhoto").value = dataUrl;
-          $("groomPhotoPreview").src = dataUrl;
-          setStatus("Groom photo gallery se load ho gayi. Save dabao.", false);
-        } catch (_) {
-          setStatus("Groom photo load nahi ho saki.", true);
-        }
-      });
-
-      $("bridePhotoFile").addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const dataUrl = await fileToCompressedDataUrl(file, 960, 0.8);
-          $("bridePhoto").value = dataUrl;
-          $("bridePhotoPreview").src = dataUrl;
-          setStatus("Bride photo gallery se load ho gayi. Save dabao.", false);
-        } catch (_) {
-          setStatus("Bride photo load nahi ho saki.", true);
-        }
-      });
-
+      $("groomPhotoFile").addEventListener("change", async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const d = await fileToCompressedDataUrl(f, 960, 0.8); $("groomPhoto").value = d; $("groomPhotoPreview").src = d; setStatus("Groom photo loaded.", false); } catch (_) { setStatus("Groom photo error.", true); } });
+      $("bridePhotoFile").addEventListener("change", async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; try { const d = await fileToCompressedDataUrl(f, 960, 0.8); $("bridePhoto").value = d; $("bridePhotoPreview").src = d; setStatus("Bride photo loaded.", false); } catch (_) { setStatus("Bride photo error.", true); } });
       $("groomPhoto").addEventListener("input", () => { $("groomPhotoPreview").src = $("groomPhoto").value.trim(); });
       $("bridePhoto").addEventListener("input", () => { $("bridePhotoPreview").src = $("bridePhoto").value.trim(); });
-
-      $("addStoryBtn").addEventListener("click", () => {
-        const cur = collectStory();
-        cur.push({ year: "2027", tag: `Chapter ${cur.length + 1}`, title: "New Moment", text: "" });
-        renderStory(cur);
-      });
+      $("addStoryBtn").addEventListener("click", () => { const cur = collectStory(); cur.push({ year: "2027", tag: `Chapter ${cur.length + 1}`, title: "New Moment", text: "" }); renderStory(cur); });
       $("invId").addEventListener("input", refreshGuestLink);
       $("loadBtn").addEventListener("click", loadFromSupabase);
       $("saveBtn").addEventListener("click", saveToSupabase);
+      $("openGuestBtn").addEventListener("click", (e) => { if (!window.SVS_PAYMENT_VERIFIED) { e.preventDefault(); setStatus("Verified payment ke bina Guest Card locked hai.", true); } });
       $("copyGuestBtn").addEventListener("click", async () => {
+        if (!window.SVS_PAYMENT_VERIFIED) { setStatus("Verified payment ke bina Guest Link copy locked hai.", true); return; }
         const url = $("guestLinkBox").textContent;
-        try { await navigator.clipboard.writeText(url); setStatus("Guest link copied!", false); }
-        catch (_) { setStatus("URL box se manually copy kar lo.", true); }
+        try { await navigator.clipboard.writeText(url); setStatus("Guest link copied!", false); } catch (_) { setStatus("URL box se manually copy kar lo.", true); }
       });
 
       fillForm(DEFAULTS);
       const qId = new URLSearchParams(window.location.search).get("id");
-      if (qId) {
-        $("invId").value = qId;
-        refreshGuestLink();
-        loadFromSupabase();
-      }
+      if (qId) { $("invId").value = qId; refreshGuestLink(); loadFromSupabase(); }
     })();
   </script>
-<a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
+  <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
 </body>
 </html>
