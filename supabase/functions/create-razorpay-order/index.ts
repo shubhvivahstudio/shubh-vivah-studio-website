@@ -104,10 +104,29 @@ Deno.serve(async (req) => {
         .eq("id", localOrderId).eq("customer_id", user.id).maybeSingle();
       if (orderError || !order) return json({ error: "This payment request is not assigned to your account" }, 403);
       if (order.payment_status === "paid") return json({ alreadyPaid: true, designName: order.design_name, invitationId: order.invitation_id });
-      if (!order.invitation_id || !designs[order.design_name] || order.currency !== "INR" ||
+      if (!order.invitation_id || !order.razorpay_order_id || !designs[order.design_name] || order.currency !== "INR" ||
           !Number.isSafeInteger(order.amount_paise) || order.amount_paise < 100) {
         return json({ error: "Payment request is incomplete. Contact the studio." }, 409);
       }
+
+      // A page refresh must not reopen checkout if Razorpay already received
+      // money but our database update is still pending.
+      const rpCheck = await fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(order.razorpay_order_id), {
+        headers: { Authorization: "Basic " + btoa(keyId + ":" + keySecret) },
+      });
+      if (!rpCheck.ok) return json({ error: "Payment status could not be checked. Do not retry; contact the studio." }, 502);
+      const rpOrder = await rpCheck.json();
+      if (rpOrder.id !== order.razorpay_order_id || rpOrder.amount !== order.amount_paise || rpOrder.currency !== "INR") {
+        return json({ error: "Payment request does not match the Razorpay order. Contact the studio." }, 409);
+      }
+      const amountPaid = Number(rpOrder.amount_paid || 0);
+      if (rpOrder.status === "paid" || amountPaid >= order.amount_paise) {
+        return json({
+          paymentReviewPending: true,
+          message: "A payment may already have been received. Do not pay again. Contact Shubh Vivah Studio for verification.",
+        });
+      }
+
       return json({
         keyId, razorpayOrderId: order.razorpay_order_id, amount: order.amount_paise,
         currency: order.currency, localOrderId: order.id, invitationId: order.invitation_id,
