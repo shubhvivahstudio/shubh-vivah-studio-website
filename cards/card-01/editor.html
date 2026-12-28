@@ -218,8 +218,8 @@
 
     (async function () {
       const qId = new URLSearchParams(window.location.search).get('id');
-      if (qId) document.getElementById('edInviteId').value = qId;
       const { data } = await sb.auth.getSession();
+      if (qId) document.getElementById('edInviteId').value = qId;
       if (data.session) {
         window.SVS_USER = data.session.user;
         await checkPaymentVerification(qId || '');
