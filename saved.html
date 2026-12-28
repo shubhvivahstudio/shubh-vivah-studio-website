@@ -116,7 +116,7 @@ async function checkUser(){
 
 async function loadOrders(user){
  const box=document.getElementById("orderList"); box.textContent="Loading your orders...";
- const {data,error}=await db.from("orders").select("id,package_name,design_name,payment_status,order_status,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("orders").select("id,package_name,design_name,payment_status,order_status,created_at").eq("customer_id",user.id).order("created_at",{ascending:false});
  if(error){box.textContent="Orders could not load. Run supabase_setup.sql and confirm the orders table has user_id.";return;}
  if(!data||!data.length){box.textContent="No orders yet. Your orders will appear here after you place one.";return;}
  box.innerHTML=""; data.forEach(o=>{const card=document.createElement("div");card.className="card";const h=document.createElement("h3");h.textContent=o.package_name||"Invitation order";const p=document.createElement("p");p.className="small";p.textContent=(o.design_name||"Design pending")+" · Payment: "+(o.payment_status||"pending")+" · Status: "+(o.order_status||"new");card.append(h,p);box.append(card);});
