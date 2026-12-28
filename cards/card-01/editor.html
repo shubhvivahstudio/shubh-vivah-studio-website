@@ -207,7 +207,9 @@
         if (result.error) { msg.textContent = result.error.message; return; }
         if (!result.data.session) { msg.textContent = 'Account created. Email confirmation ke baad login karein.'; return; }
         window.SVS_USER = result.data.user;
-        await checkPaymentVerification();
+        const requestedId = document.getElementById('edInviteId').value.trim();
+        await checkPaymentVerification(requestedId);
+        if (requestedId) await loadExistingCard();
         wrap.remove();
       }
       wrap.querySelector('#svsLogin').onclick = () => finish('login');
