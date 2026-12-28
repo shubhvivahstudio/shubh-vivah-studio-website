@@ -119,11 +119,19 @@ Deno.serve(async (req) => {
       if (rpOrder.id !== order.razorpay_order_id || rpOrder.amount !== order.amount_paise || rpOrder.currency !== "INR") {
         return json({ error: "Payment request does not match the Razorpay order. Contact the studio." }, 409);
       }
+      const paymentsRes = await fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(order.razorpay_order_id) + "/payments", {
+        headers: { Authorization: "Basic " + btoa(keyId + ":" + keySecret) },
+      });
+      if (!paymentsRes.ok) return json({ error: "Payment attempts could not be checked. Do not retry; contact the studio." }, 502);
+      const paymentsData = await paymentsRes.json();
       const amountPaid = Number(rpOrder.amount_paid || 0);
-      if (rpOrder.status === "paid" || amountPaid >= order.amount_paise) {
+      const paymentNeedsReview = Array.isArray(paymentsData.items) && paymentsData.items.some((payment: { status?: string }) =>
+        ["authorized", "captured", "refunded"].includes(String(payment.status || "").toLowerCase())
+      );
+      if (rpOrder.status === "paid" || amountPaid > 0 || paymentNeedsReview) {
         return json({
           paymentReviewPending: true,
-          message: "A payment may already have been received. Do not pay again. Contact Shubh Vivah Studio for verification.",
+          message: "A payment may already have been received or authorized. Do not pay again. Contact Shubh Vivah Studio for verification.",
         });
       }
 
