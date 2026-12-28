@@ -716,6 +716,17 @@
       document.body.classList.remove("sealed");
     }
 
+    async function applySignedMedia(value, urls) {
+      if (typeof value === "string") return urls[value] || value;
+      if (Array.isArray(value)) return Promise.all(value.map(item => applySignedMedia(item, urls)));
+      if (value && typeof value === "object") {
+        const out = {};
+        for (const [key, item] of Object.entries(value)) out[key] = await applySignedMedia(item, urls);
+        return out;
+      }
+      return value;
+    }
+
     async function loadFromSupabase() {
       const rawId = new URLSearchParams(window.location.search).get("id");
       const id = rawId && /^[a-zA-Z0-9_-]{1,80}$/.test(rawId) ? rawId : null;
@@ -731,12 +742,15 @@
           if (!data || typeof data !== "object" || Array.isArray(data)) {
             throw new Error("Invitation record not found.");
           }
-          cfg = { ...DEFAULT_CFG, ...data,
-            groom: { ...DEFAULT_CFG.groom, ...(data.groom || {}) },
-            bride: { ...DEFAULT_CFG.bride, ...(data.bride || {}) },
-            photos: { ...DEFAULT_CFG.photos, ...(data.photos || {}) },
-            gallery: Array.isArray(data.gallery) ? data.gallery : DEFAULT_CFG.gallery,
-            events: Array.isArray(data.events) ? data.events : DEFAULT_CFG.events
+          const { data: mediaResult, error: mediaError } = await sb.functions.invoke("get-invitation-media", { body: { invitationId: id } });
+          if (mediaError) throw mediaError;
+          const signedData = await applySignedMedia(data, mediaResult?.urls || {});
+          cfg = { ...DEFAULT_CFG, ...signedData,
+            groom: { ...DEFAULT_CFG.groom, ...(signedData.groom || {}) },
+            bride: { ...DEFAULT_CFG.bride, ...(signedData.bride || {}) },
+            photos: { ...DEFAULT_CFG.photos, ...(signedData.photos || {}) },
+            gallery: Array.isArray(signedData.gallery) ? signedData.gallery : DEFAULT_CFG.gallery,
+            events: Array.isArray(signedData.events) ? signedData.events : DEFAULT_CFG.events
           };
         } catch (e) {
           console.error("Invitation could not be loaded:", e);
