@@ -192,11 +192,11 @@
       const res=loadedRecord?await sb.from("invitations").update({template:"card-03",data:cfg}).eq("id",id).select("id,user_id").maybeSingle():await sb.from("invitations").insert({id,user_id:currentUser.id,template:"card-03",data:cfg}).select("id,user_id").maybeSingle();
       busy=false;updatePaymentLockUI();
       if(res.error||!res.data){setStatus("Save error.",true);return false;}
-      loadedRecord={id:res.data.id,user_id:res.data.user_id,template:"card-03"};syncViewBtn(id);setStatus(paymentVerified?"Saved! Guest link unlocked.":"Draft saved. Guest link payment verification ke baad unlock hoga.");return true;
+      loadedRecord={id:res.data.id,user_id:res.data.user_id,template:"card-03"};await checkPaymentVerification(id);syncViewBtn(id);setStatus(paymentVerified?"Saved! Guest link unlocked.":"Draft saved. Guest link payment verification ke baad unlock hoga.");return true;
     }
     $("viewBtn").addEventListener("click",e=>{if(!paymentVerified){e.preventDefault();setStatus("Verified payment ke bina Guest Card locked hai.",true);}});
     $("copyBtn").addEventListener("click",async()=>{if(!paymentVerified){setStatus("Verified payment ke bina Guest Link copy locked hai.",true);return;}const id=cleanId($("edId").value);if(!id)return;const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);try{await navigator.clipboard.writeText(u.href);setStatus("Copied!");}catch(_){}});
-    $("loadBtn").addEventListener("click",loadCard);$("saveBtn").addEventListener("click",saveCard);
+    $("loadBtn").addEventListener("click",loadCard);$("saveBtn").addEventListener("click",saveCard);$("edId").addEventListener("change",()=>checkPaymentVerification($("edId").value));
     $("addEventBtn").addEventListener("click",()=>{collectForm();cfg.events.push({name:"New Event",tag:"CELEBRATION",detail:"",date:"",images:[]});renderEvents();});
     (async()=>{fillForm();const {data}=await sb.auth.getUser();await setUser(data?.user||null);const q=new URLSearchParams(location.search).get("id");if(q&&cleanId(q)){$("edId").value=q;if(currentUser)await loadCard();}})();
   })();
