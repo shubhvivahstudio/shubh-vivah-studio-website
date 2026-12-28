@@ -24,7 +24,7 @@ async function loadRequest(){
  if(!user){$("login").classList.remove("hidden");$("payment").classList.add("hidden");status("Please sign in to continue.");return}
  const {data,error}=await db.functions.invoke("create-razorpay-order",{body:{action:"customer_checkout",localOrderId}});
  if(error||!data){status(data?.error||error?.message||"Could not load this payment request.");return}
- if(data.alreadyPaid){status("This payment is already confirmed. Opening your invitation…");setTimeout(()=>location.href=editors["Royal Red"],700);return}
+ if(data.alreadyPaid){status("This payment is already confirmed. Opening your invitation…");const target=editors[data.designName];if(target)setTimeout(()=>location.href=target,700);else status("Payment is confirmed. Please contact the studio to open your invitation.");return}
  checkoutData=data;
  $("login").classList.add("hidden");$("payment").classList.remove("hidden");
  $("summary").textContent="Package: "+data.packageName+" · Design: "+data.designName+" · Agreed amount: ₹"+(data.amount/100).toLocaleString("en-IN");
