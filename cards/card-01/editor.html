@@ -342,12 +342,49 @@
     function addStoryRow() { cfg.story.push({ year: '2026', title: 'New Milestone', desc: '' }); renderStoryEditor(); }
     function addFunctionRow() { cfg.functions.push({ name: 'New Event', date: '', venue: '', map: '', image: '' }); renderFunctionEditor(); }
 
-    function handlePhotoUpload(e, target) {
-      var maxMap = { groom: 3, bride: 3, gallery: 12 }; var files = Array.prototype.slice.call(e.target.files, 0, maxMap[target] || 6); if (!files.length) return;
-      Promise.all(files.map(function(file) { return new Promise(function(res) { var r = new FileReader(); r.onload = function() { res(r.result); }; r.readAsDataURL(file); }); })).then(function(urls) {
-        if (target === 'groom') cfg.groom.photos = urls.slice(0, 3); if (target === 'bride') cfg.bride.photos = urls.slice(0, 3); if (target === 'gallery') cfg.gallery = urls.slice(0, 12);
-        renderPhotoPreviews(); showStatus('Photos loaded! Tap Save To Supabase.');
+    function compressPhotoFile(file) {
+      return new Promise(function(resolve, reject) {
+        if (!file || !/^image\\//i.test(file.type) || file.size > 15 * 1024 * 1024) {
+          reject(new Error('Choose an image smaller than 15 MB.'));
+          return;
+        }
+        var reader = new FileReader();
+        reader.onerror = function() { reject(new Error('Photo could not be read.')); };
+        reader.onload = function() {
+          var img = new Image();
+          img.onerror = function() { reject(new Error('Invalid image file.')); };
+          img.onload = function() {
+            var scale = Math.min(1, 1200 / Math.max(img.width || 1, img.height || 1));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            var ctx = canvas.getContext('2d');
+            if (!ctx) { reject(new Error('Photo compression is unavailable in this browser.')); return; }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
       });
+    }
+
+    async function handlePhotoUpload(e, target) {
+      var maxMap = { groom: 3, bride: 3, gallery: 12 };
+      var files = Array.prototype.slice.call(e.target.files || [], 0, maxMap[target] || 6);
+      if (!files.length) return;
+      try {
+        var urls = await Promise.all(files.map(compressPhotoFile));
+        if (target === 'groom') cfg.groom.photos = urls.slice(0, 3);
+        if (target === 'bride') cfg.bride.photos = urls.slice(0, 3);
+        if (target === 'gallery') cfg.gallery = urls.slice(0, 12);
+        renderPhotoPreviews();
+        showStatus('Photos compressed and loaded. Tap Save To Supabase.');
+      } catch (error) {
+        showStatus(error.message || 'Photo upload failed.');
+      } finally {
+        e.target.value = '';
+      }
     }
 
     async function saveToSupabase() {
