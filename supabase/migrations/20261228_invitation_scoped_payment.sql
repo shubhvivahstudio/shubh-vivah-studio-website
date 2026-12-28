@@ -23,6 +23,12 @@ $$;
 CREATE INDEX IF NOT EXISTS orders_invitation_id_idx
   ON public.orders(invitation_id);
 
+-- At most one unpaid payment request may exist for an invitation. This also
+-- closes the race where two owner sessions create requests at the same time.
+CREATE UNIQUE INDEX IF NOT EXISTS orders_one_unpaid_invitation_payment_idx
+  ON public.orders(invitation_id)
+  WHERE invitation_id IS NOT NULL AND payment_status = 'unpaid';
+
 -- Public guest pages call get_public_invitation(id). The public RPC remains
 -- SECURITY INVOKER. A narrowly scoped helper in the non-exposed private schema
 -- validates that the exact requested invitation is owner-published or paid.
