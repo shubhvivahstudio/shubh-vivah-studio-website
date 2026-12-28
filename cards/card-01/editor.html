@@ -344,7 +344,7 @@
 
     function compressPhotoFile(file) {
       return new Promise(function(resolve, reject) {
-        if (!file || !/^image\\//i.test(file.type) || file.size > 15 * 1024 * 1024) {
+        if (!file || !/^image\//i.test(file.type) || file.size > 15 * 1024 * 1024) {
           reject(new Error('Choose an image smaller than 15 MB.'));
           return;
         }
