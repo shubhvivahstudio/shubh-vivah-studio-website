@@ -114,16 +114,17 @@
     const cleanId = v => /^[a-zA-Z0-9_-]{1,80}$/.test(String(v||"").trim()) ? String(v).trim() : "";
     function updatePaymentLockUI() {
       const ok = Boolean(paymentVerified);
-      $("paymentStatusBadge").textContent = ok ? "Payment Verified — Save & Guest Link Unlocked" : "Payment Pending — Save & Guest Link Locked until verified";
-      $("saveBtn").disabled = !ok || busy; $("copyBtn").disabled = !ok;
+      $("paymentStatusBadge").textContent = ok ? "Payment Verified — Guest Link Unlocked" : "Draft mode — Save allowed; Guest Link locked until verified payment";
+      $("saveBtn").disabled = !currentUser || busy; $("copyBtn").disabled = !ok;
       $("viewBtn").setAttribute("aria-disabled", String(!ok)); $("viewBtn").classList.toggle("opacity-50", !ok); $("viewBtn").classList.toggle("pointer-events-none", !ok);
     }
     async function checkPaymentVerification(inviteId) {
       paymentVerified = false;
       if (!currentUser) { updatePaymentLockUI(); return false; }
       const id = cleanId(inviteId || $("edId").value);
+      if (!id) { updatePaymentLockUI(); return false; }
       try {
-        const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", currentUser.id).eq("design_name", "Ivory Couture");
+        const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", currentUser.id).eq("design_name", "Ivory Couture").eq("invitation_id", id);
         const { data, error } = await q.limit(20);
         if (!error && Array.isArray(data)) paymentVerified = data.some(r => ["paid","verified","captured","completed"].includes(String(r.payment_status || r.order_status || r.status || "").toLowerCase()));
       } catch (_) { paymentVerified = false; }
@@ -187,12 +188,11 @@
     async function saveCard(){
       if(busy||!currentUser){showAuth(true);return false;}
       let id=cleanId($("edId").value)||("card3-"+crypto.randomUUID().replace(/-/g,"").slice(0,16));
-      if(!await checkPaymentVerification(id)){setStatus("Verified payment ke bina Save/Publish locked hai.",true);return false;}
       collectForm();$("edId").value=id;busy=true;updatePaymentLockUI();
       const res=loadedRecord?await sb.from("invitations").update({template:"card-03",data:cfg}).eq("id",id).select("id,user_id").maybeSingle():await sb.from("invitations").insert({id,user_id:currentUser.id,template:"card-03",data:cfg}).select("id,user_id").maybeSingle();
       busy=false;updatePaymentLockUI();
       if(res.error||!res.data){setStatus("Save error.",true);return false;}
-      loadedRecord={id:res.data.id,user_id:res.data.user_id,template:"card-03"};syncViewBtn(id);setStatus("Saved!");return true;
+      loadedRecord={id:res.data.id,user_id:res.data.user_id,template:"card-03"};syncViewBtn(id);setStatus(paymentVerified?"Saved! Guest link unlocked.":"Draft saved. Guest link payment verification ke baad unlock hoga.");return true;
     }
     $("viewBtn").addEventListener("click",e=>{if(!paymentVerified){e.preventDefault();setStatus("Verified payment ke bina Guest Card locked hai.",true);}});
     $("copyBtn").addEventListener("click",async()=>{if(!paymentVerified){setStatus("Verified payment ke bina Guest Link copy locked hai.",true);return;}const id=cleanId($("edId").value);if(!id)return;const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);try{await navigator.clipboard.writeText(u.href);setStatus("Copied!");}catch(_){}});
