@@ -68,7 +68,7 @@
     <div class="card">
       <div class="eyebrow font-crest">Shubh Vivah Studio • Dedicated Editor</div>
       <h1 class="font-editorial">Card-02 Couture Editor</h1>
-      <p class="muted">Phone gallery photo picker, Mantra, Default Theme, Our Story timeline, 5 ceremonies, MP4 film URL, aur Supabase guest link.</p>
+      <p class="muted">Phone gallery photo picker, Mantra, Default Theme, Our Story timeline, 5 ceremonies aur Supabase guest link.</p>
       <div class="row" style="margin-top:14px;">
         <a id="openGuestBtn" href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Guest Card-02 ↗</a>
         <a href="../../index.html" class="btn btn-ghost">Back to Studio Home</a>
@@ -84,7 +84,6 @@
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div><label for="cityLabel">City / State</label><input id="cityLabel" type="text" placeholder="Ujjain, Madhya Pradesh" /></div>
-        <div><label for="videoUrl">Save The Date MP4 URL (Optional)</label><input id="videoUrl" type="url" placeholder="https://.../film.mp4" /></div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <div><label for="mantraText">Top Mantra / Blessing</label><input id="mantraText" type="text" placeholder="॥ श्री गणेशाय नमः ॥" /></div>
@@ -216,7 +215,7 @@
       sb.auth.onAuthStateChange(async (_event, session) => { window.SVS_USER = session?.user || null; await checkPaymentVerification(); refreshOwnerVideoAccess(); });
 
       const DEFAULTS = {
-        id: "aarav-priya", weddingDateISO: "2028-01-22T11:30:00+05:30", weddingDateLabel: "22 January 2028", cityLabel: "Ujjain, Madhya Pradesh", videoUrl: "", mantra: "॥ श्री गणेशाय नमः ॥", theme: "emerald",
+        id: "aarav-priya", weddingDateISO: "2028-01-22T11:30:00+05:30", weddingDateLabel: "22 January 2028", cityLabel: "Ujjain, Madhya Pradesh", mantra: "॥ श्री गणेशाय नमः ॥", theme: "emerald",
         groom: { name: "Aarav Sharma", parents: "Son of Mr. Rajesh & Mrs. Kavita Sharma", bio: "An architect by craft and a storyteller at heart, bringing warmth, devotion, and quiet grace.", photo: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=85" },
         bride: { name: "Priya Verma", parents: "Daughter of Mr. Anil & Mrs. Meera Verma", bio: "Radiant, poised, and rooted in sacred Indian heritage, turning every celebration into a memory.", photo: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85" },
         story: [
@@ -271,7 +270,7 @@
 
       function fillForm(d) {
         $("invId").value = d.id || DEFAULTS.id; $("weddingDateISO").value = d.weddingDateISO || DEFAULTS.weddingDateISO; $("weddingDateLabel").value = d.weddingDateLabel || DEFAULTS.weddingDateLabel;
-        $("cityLabel").value = d.cityLabel || DEFAULTS.cityLabel; $("videoUrl").value = d.videoUrl || ""; $("mantraText").value = d.mantra || DEFAULTS.mantra; $("defaultTheme").value = d.theme || DEFAULTS.theme;
+        $("cityLabel").value = d.cityLabel || DEFAULTS.cityLabel; $("mantraText").value = d.mantra || DEFAULTS.mantra; $("defaultTheme").value = d.theme || DEFAULTS.theme;
         const gPhoto = (d.groom && d.groom.photo) || DEFAULTS.groom.photo; const bPhoto = (d.bride && d.bride.photo) || DEFAULTS.bride.photo;
         $("groomName").value = (d.groom && d.groom.name) || DEFAULTS.groom.name; $("groomParents").value = (d.groom && d.groom.parents) || DEFAULTS.groom.parents; $("groomPhoto").value = gPhoto; $("groomPhotoPreview").src = gPhoto; $("groomBio").value = (d.groom && d.groom.bio) || DEFAULTS.groom.bio;
         $("brideName").value = (d.bride && d.bride.name) || DEFAULTS.bride.name; $("brideParents").value = (d.bride && d.bride.parents) || DEFAULTS.bride.parents; $("bridePhoto").value = bPhoto; $("bridePhotoPreview").src = bPhoto; $("brideBio").value = (d.bride && d.bride.bio) || DEFAULTS.bride.bio;
@@ -284,7 +283,7 @@
           const base = baseFns[i] || baseFns[0];
           return { name: card.querySelector('[data-f="name"]').value.trim() || base.name, date: card.querySelector('[data-f="date"]').value.trim() || base.date, startISO: base.startISO, endISO: base.endISO, venue: card.querySelector('[data-f="venue"]').value.trim() || base.venue, dress: card.querySelector('[data-f="dress"]').value.trim() || base.dress, swatch: card.querySelector('[data-f="swatch"]').value.trim() || base.swatch, img: card.querySelector('[data-f="img"]').value.trim() || base.img, map: card.querySelector('[data-f="map"]').value.trim() || base.map };
         });
-        return { id, data: { template: "card-02", weddingDateISO: $("weddingDateISO").value.trim() || DEFAULTS.weddingDateISO, weddingDateLabel: $("weddingDateLabel").value.trim() || DEFAULTS.weddingDateLabel, cityLabel: $("cityLabel").value.trim() || DEFAULTS.cityLabel, videoUrl: $("videoUrl").value.trim(), mantra: $("mantraText").value.trim() || DEFAULTS.mantra, theme: $("defaultTheme").value || DEFAULTS.theme, groom: { name: $("groomName").value.trim() || DEFAULTS.groom.name, parents: $("groomParents").value.trim(), photo: $("groomPhoto").value.trim() || DEFAULTS.groom.photo, bio: $("groomBio").value.trim() }, bride: { name: $("brideName").value.trim() || DEFAULTS.bride.name, parents: $("brideParents").value.trim(), photo: $("bridePhoto").value.trim() || DEFAULTS.bride.photo, bio: $("brideBio").value.trim() }, story: collectStory(), functions } };
+        return { id, data: { template: "card-02", weddingDateISO: $("weddingDateISO").value.trim() || DEFAULTS.weddingDateISO, weddingDateLabel: $("weddingDateLabel").value.trim() || DEFAULTS.weddingDateLabel, cityLabel: $("cityLabel").value.trim() || DEFAULTS.cityLabel, mantra: $("mantraText").value.trim() || DEFAULTS.mantra, theme: $("defaultTheme").value || DEFAULTS.theme, groom: { name: $("groomName").value.trim() || DEFAULTS.groom.name, parents: $("groomParents").value.trim(), photo: $("groomPhoto").value.trim() || DEFAULTS.groom.photo, bio: $("groomBio").value.trim() }, bride: { name: $("brideName").value.trim() || DEFAULTS.bride.name, parents: $("brideParents").value.trim(), photo: $("bridePhoto").value.trim() || DEFAULTS.bride.photo, bio: $("brideBio").value.trim() }, story: collectStory(), functions } };
       }
 
       async function loadFromSupabase() {
