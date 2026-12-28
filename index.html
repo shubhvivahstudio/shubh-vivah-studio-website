@@ -214,7 +214,6 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
 
@@ -293,7 +292,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
           <div class="card-actions">
             <a class="action-view" href="cards/card-01/index.html">View Card ↗</a>
             <a class="action-edit" href="cards/card-01/editor.html">Edit Card ✎</a>
-            <button type="button" class="action-pay" data-card="card-01" data-name="Royal Red">Pay &amp; Unlock Card</button>
+            <a class="action-pay" href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20am%20interested%20in%20Royal%20Red%20(card-01).%20Please%20share%20package%20features%20and%20pricing." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
           </div>
         </div>
       </article>
@@ -317,7 +316,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
           <div class="card-actions">
             <a class="action-view" href="cards/card-02/index.html">View Card ↗</a>
             <a class="action-edit" href="cards/card-02/editor.html">Edit Card ✎</a>
-            <button type="button" class="action-pay" data-card="card-02" data-name="Royal Emerald">Pay &amp; Unlock Card</button>
+            <a class="action-pay" href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20am%20interested%20in%20Royal%20Emerald%20(card-02).%20Please%20share%20package%20features%20and%20pricing." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
           </div>
         </div>
       </article>
@@ -341,7 +340,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
           <div class="card-actions">
             <a class="action-view" href="cards/card-03/index.html">View Card ↗</a>
             <a class="action-edit" href="cards/card-03/editor.html">Edit Card ✎</a>
-            <button type="button" class="action-pay" data-card="card-03" data-name="A Garden of Forever">Pay &amp; Unlock Card</button>
+            <a class="action-pay" href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20am%20interested%20in%20A%20Garden%20of%20Forever%20(card-03).%20Please%20share%20package%20features%20and%20pricing." target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
           </div>
         </div>
       </article>
@@ -496,74 +495,6 @@ navLinks.querySelectorAll("a").forEach(link => {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-document.querySelectorAll(".action-pay").forEach(btn => {
-  btn.addEventListener("click", async () => {
-    const cardId = btn.dataset.card;
-    const cardName = btn.dataset.name;
-    const originalText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "Opening Payment...";
-
-    try {
-      const cfg = window.SVS_CONFIG || window.CONFIG || {};
-      const supabaseUrl = cfg.SUPABASE_URL || window.SUPABASE_URL;
-      const supabaseAnon = cfg.SUPABASE_ANON_KEY || window.SUPABASE_ANON_KEY;
-
-      if (!supabaseUrl || !supabaseAnon) {
-        showToast("Payment setup in progress. Opening WhatsApp...");
-        window.open(
-          "https://wa.me/919797314428?text=" +
-            encodeURIComponent("Hello Shubh Vivah Studio, I want to pay and unlock " + cardName + " (" + cardId + ")."),
-          "_blank"
-        );
-        return;
-      }
-
-      const client = window.supabase.createClient(supabaseUrl, supabaseAnon);
-      const { data: sessionData } = await client.auth.getSession();
-      const session = sessionData && sessionData.session;
-
-      if (!session) {
-        showToast("Please login in Client Portal to unlock this card.");
-        setTimeout(() => {
-          window.location.href = "saved.html?pay=" + encodeURIComponent(cardId);
-        }, 900);
-        return;
-      }
-
-      const { data: order, error } = await client.functions.invoke("create-razorpay-order", {
-        body: { card_id: cardId }
-      });
-
-      if (error || !order || !order.order_id) {
-        throw new Error((error && error.message) || "Order creation failed");
-      }
-
-      const rzp = new Razorpay({
-        key: order.key_id,
-        amount: order.amount,
-        currency: order.currency || "INR",
-        name: "Shubh Vivah Studio",
-        description: cardName + " Invitation Unlock",
-        order_id: order.order_id,
-        prefill: { email: session.user.email || "" },
-        theme: { color: "#dfb96e" },
-        handler: async function () {
-          showToast("Payment received! Opening your editor...");
-          setTimeout(() => {
-            window.location.href = "cards/" + cardId + "/editor.html";
-          }, 1200);
-        }
-      });
-      rzp.open();
-    } catch (err) {
-      showToast("Unable to start payment. Please login or contact us on WhatsApp.");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = originalText;
-    }
-  });
-});
 </script>
 </body>
 </html>
