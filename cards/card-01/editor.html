@@ -149,14 +149,12 @@
       var copyBtn = document.getElementById('copyGuestBtn');
 
       if (badge) {
-        badge.textContent = verified
-          ? 'Payment Verified — Save & Guest Link Unlocked'
-          : 'Payment Pending — Save & Guest Link Locked until verified';
+        badge.textContent = verified ? 'Payment Verified — Guest Link Unlocked' : 'Draft mode — Save allowed; Guest Link locked until verified payment';
       }
       if (saveBtn) {
-        saveBtn.disabled = !verified;
-        saveBtn.classList.toggle('opacity-50', !verified);
-        saveBtn.classList.toggle('cursor-not-allowed', !verified);
+        saveBtn.disabled = !window.SVS_USER;
+        saveBtn.classList.toggle('opacity-50', !window.SVS_USER);
+        saveBtn.classList.toggle('cursor-not-allowed', !window.SVS_USER);
       }
       if (openBtn) {
         openBtn.setAttribute('aria-disabled', String(!verified));
@@ -174,8 +172,9 @@
       window.SVS_PAYMENT_VERIFIED = false;
       if (!window.SVS_USER) { updatePaymentLockUI(); return false; }
       var cleanId = String(inviteId || document.getElementById('edInviteId')?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      if (!cleanId) { updatePaymentLockUI(); return false; }
       try {
-        var query = sb.from('orders').select('status, payment_status, order_status, design_name').eq('customer_id', window.SVS_USER.id).eq('design_name', 'Royal Red');
+        var query = sb.from('orders').select('status, payment_status, order_status, design_name').eq('customer_id', window.SVS_USER.id).eq('design_name', 'Royal Red').eq('invitation_id', cleanId);
         var res = await query.limit(20);
         if (!res.error && Array.isArray(res.data)) {
           window.SVS_PAYMENT_VERIFIED = res.data.some(function(row) {
@@ -344,8 +343,6 @@
     async function saveToSupabase() {
       if (!window.SVS_USER) { showStatus('Please login first.'); return; }
       var cleanId = (document.getElementById('edInviteId').value.trim() || cfg.inviteId).replace(/[^a-zA-Z0-9_-]/g, '');
-      var paid = await checkPaymentVerification(cleanId);
-      if (!paid) { showStatus('Verified payment ke bina Save/Publish locked hai.'); return; }
       if (!cleanId || cleanId === DEFAULT_CFG.inviteId) cleanId = 'SVS-' + crypto.randomUUID().replace(/-/g, '').toUpperCase();
       cfg.inviteId = cleanId; document.getElementById('edInviteId').value = cleanId;
       cfg.mantra = document.getElementById('edMantra').value.trim() || DEFAULT_CFG.mantra; cfg.blessing = document.getElementById('edBlessing').value.trim() || DEFAULT_CFG.blessing;
@@ -360,7 +357,7 @@
       showStatus('Saving to Supabase...'); var btn = document.getElementById('saveBtn'); btn.disabled = true;
       var res = await sb.from('invitations').upsert({ id: cleanId, user_id: window.SVS_USER.id, template: 'card-01', data: cfg });
       btn.disabled = false;
-      if (res.error) showStatus('Error: ' + res.error.message); else { updateGuestLinkBtn(cleanId); showStatus('Saved to Supabase! Ab Open Guest Card ya Copy Guest Link dabao.'); }
+      if (res.error) showStatus('Error: ' + res.error.message); else { updateGuestLinkBtn(cleanId); showStatus(window.SVS_PAYMENT_VERIFIED ? 'Saved to Supabase! Guest link unlocked.' : 'Draft saved to Supabase. Payment verify hone ke baad Guest Card aur Copy Link unlock honge.'); }
     }
 
     function handleOpenGuestClick(e) { if (!window.SVS_PAYMENT_VERIFIED) { if (e) e.preventDefault(); showStatus('Verified payment ke bina Guest Card open/share locked hai.'); return false; } return true; }
