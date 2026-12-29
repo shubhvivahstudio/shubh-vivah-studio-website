@@ -135,8 +135,8 @@
       <p id="paymentStatusBadge" class="muted" style="margin-bottom:8px;">Payment Status: Checking...</p>
       <div id="statusBox" class="status" role="status" aria-live="polite"></div>
       <div class="row" style="margin-top:10px;">
-        <button id="saveBtn" type="button" class="btn">
-      <button type="button" id="payNowBtn" class="action-pay" style="width:100%;margin-top:10px">Pay ₹999 · Secure Razorpay</button>Save &amp; Publish to Supabase</button>
+        <button id="saveBtn" type="button" class="btn">Save &amp; Publish to Supabase</button>
+        <button type="button" id="payNowBtn" class="action-pay" style="width:100%;margin-top:10px">Pay ₹999 · Secure Razorpay</button>
         <button id="copyGuestBtn" type="button" class="btn btn-ghost">Copy Guest Link</button>
         <button id="adminVideoBtn" type="button" class="btn btn-ghost" hidden>Owner/Admin Video Studio</button>
       </div>
@@ -349,7 +349,7 @@
     })();
 
     const payNowButton = document.getElementById("payNowBtn");
-    if (payNowButton) payNowButton.addEventListener("click", () => window.SVS_startCheckout({ db: sb, invitationId: $("invId").value.trim(), designName: "Royal Emerald", saveDraft: async () => { saveToSupabase(); }, button: payNowButton, setStatus: (m)=>setStatus(m,true) }));
+    if (payNowButton) payNowButton.addEventListener("click", () => window.SVS_startCheckout({ db: sb, invitationId: $("invId").value.trim(), designName: "Royal Emerald", saveDraft: async () => await saveToSupabase(), button: payNowButton, setStatus: (m)=>setStatus(m,true) }));
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
 </body>
