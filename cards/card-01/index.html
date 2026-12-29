@@ -27,7 +27,10 @@
       border: 1px solid rgba(212, 175, 55, 0.3);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
-    .door-container { perspective: 1400px; }
+    .door-container {
+      perspective: 1400px;
+      background: linear-gradient(rgba(24, 2, 4, 0.32), rgba(24, 2, 4, 0.58)), url('gallery-01.jpg') center center / cover no-repeat;
+    }
     .door {
       position: absolute; top: 0; bottom: 0; width: 50%;
       background: linear-gradient(135deg, #260407 0%, #3d090f 50%, #180204 100%);
@@ -253,8 +256,8 @@
                 thankYouNote: 'Your gracious presence and blessings will make our special day truly unforgettable.',
         weddingDateISO: '2027-02-14T19:00', weddingDateLabel: 'Sunday, 14th February 2027',
         cityLabel: 'Ujjain, Madhya Pradesh',
-        groom: { name: 'Aarav Sharma', parents: 'S/o Mr. Rajesh & Mrs. Sunita Sharma', bio: 'A warm-hearted gentleman rooted in values and joy.', photos: ["https://kshanphotography.com/assets/candid-rC7P1pvy.webp"] },
-        bride: { name: 'Ananya Joshi', parents: 'D/o Mr. Vikram & Mrs. Meena Joshi', bio: 'A graceful soul bringing light and laughter everywhere.', photos: ["https://kshanphotography.com/assets/candid-rC7P1pvy.webp"] },
+        groom: { name: 'Aarav Sharma', parents: 'S/o Mr. Rajesh & Mrs. Sunita Sharma', bio: 'A warm-hearted gentleman rooted in values and joy.', photos: ["groom-01.jpg", "groom-02.jpg", "groom-03.jpg"] },
+        bride: { name: 'Ananya Joshi', parents: 'D/o Mr. Vikram & Mrs. Meena Joshi', bio: 'A graceful soul bringing light and laughter everywhere.', photos: ["bride-01.jpg", "bride-02.jpg", "bride-03.jpg"] },
         story: [
           { year: '2023', title: 'First Meeting', desc: 'Our paths crossed in the historic city of Ujjain.' },
           { year: '2024', title: 'First Coffee', desc: 'Conversations flowed effortlessly over evening chai.' },
@@ -267,7 +270,7 @@
           { name: 'Wedding', date: '14 Feb 2027 • 7:00 PM', venue: 'Royal Mandap, Ujjain', map: 'https://maps.google.com/?q=Ujjain+Madhya+Pradesh', image: '04_Wedding.jpg' },
           { name: 'Reception', date: '15 Feb 2027 • 7:30 PM', venue: 'Mahakal Heritage Garden, Ujjain', map: 'https://maps.google.com/?q=Mahakal+Lok+Ujjain', image: '05_Reception.jpg' }
         ],
-        gallery: ["https://kshanphotography.com/assets/candid-rC7P1pvy.webp", "https://kshanphotography.com/assets/candid-rC7P1pvy.webp", "https://kshanphotography.com/assets/candid-rC7P1pvy.webp", "https://kshanphotography.com/assets/candid-rC7P1pvy.webp"]
+        gallery: ["gallery-01.jpg", "gallery-02.jpg", "gallery-04.jpg", "gallery-05.jpg"]
       };
 
       function textValue(value, fallback) {
