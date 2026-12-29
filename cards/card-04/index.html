@@ -63,6 +63,23 @@
     .opening-garden { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .2; z-index: -1; }
     .opening-label { font-size: 8px; letter-spacing: 4px; color: var(--primary); margin: 0 0 10px; }
     .opening-couple { font-family: var(--font-script); font-size: 72px; line-height: 1.07; text-align: center; margin: 0 0 22px; }
+    .opening-mini-pair { display:flex; justify-content:center; align-items:center; margin:12px 0 18px; }
+    .opening-mini-ring { width:68px; height:68px; border-radius:50%; padding:3px; background:linear-gradient(135deg,var(--gold),#f5df9c); box-shadow:0 8px 22px #0008; overflow:hidden; }
+    .opening-mini-ring + .opening-mini-ring { margin-left:-12px; }
+    .opening-mini-ring img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+    .family-restored-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:26px; text-align:left; }
+    .family-restored-card { padding:26px; border:1px solid var(--border); background:var(--card); box-shadow:var(--paper-shadow); }
+    .family-restored-card h3 { font:500 30px var(--font-serif); margin:8px 0 12px; }
+    .family-restored-card p { line-height:1.7; color:var(--muted-foreground); }
+    .family-restored-card strong { display:block; margin:12px 0; color:var(--primary); }
+    .restored-contact { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .restored-contact small { display:block; color:var(--muted-foreground); }
+    .restored-contact a { color:var(--primary); text-decoration:underline; }
+    .restored-map-wrap { width:100%; overflow:hidden; border:1px solid var(--border); margin:18px 0; }
+    .restored-map-wrap iframe { width:100%; height:300px; border:0; display:block; }
+    .restored-rsvp { display:grid; gap:12px; max-width:560px; margin:20px auto 0; }
+    .restored-rsvp input,.restored-rsvp select { width:100%; min-height:46px; padding:12px; border:1px solid var(--border); background:var(--background); color:var(--foreground); }
+    @media(max-width:650px){.family-restored-grid{grid-template-columns:1fr}.opening-mini-ring{width:60px;height:60px}}
     .opening-couple em { font-family: var(--font-serif); font-size: 35px; color: var(--gold); }
     .gatefold {
       position: relative; width: min(370px,80vw); height: 390px; perspective: 1400px;
@@ -268,6 +285,10 @@
     </section>
     <section id="openingScene" class="opening-scene" role="dialog" aria-modal="true" aria-label="Wedding Invitation">
       <img id="openingGardenImg" class="opening-garden" alt="" />
+      <div class="opening-mini-pair" aria-label="Bride and groom portraits">
+        <div class="opening-mini-ring"><img id="openingGroomThumb" alt="Groom portrait"></div>
+        <div class="opening-mini-ring"><img id="openingBrideThumb" alt="Bride portrait"></div>
+      </div>
       <span class="opening-label">THE WEDDING OF</span>
       <h1 id="openingCouple" class="opening-couple">Aarav <em>&amp;</em> Diya</h1>
 
@@ -398,6 +419,28 @@
           <p id="venueState">Rajasthan, India</p>
           <small id="venueNote">Exact venue and ceremony timings to follow.</small>
         </section>
+        <section id="family" class="luxury-celebrations">
+          <span class="eyebrow">WITH WARMEST REGARDS</span><h2>Family &amp; <em>Bal-Manuhar</em></h2>
+          <div class="family-restored-grid">
+            <article class="family-restored-card"><span class="eyebrow">KIDS' SPECIAL INVITE</span><h3>Bal-Manuhar</h3>
+              <p id="balManuharMessage"></p><strong id="balManuharKids"></strong>
+              <button id="sendKidsLove" class="text-control" type="button">Tap To Send Pyaar ♥</button></article>
+            <article class="family-restored-card"><span class="eyebrow">DARSHNABHILASHI</span><h3>Family Contacts</h3><div id="familyContacts"></div></article>
+          </div>
+        </section>
+        <section id="directions" class="luxury-celebrations"><span class="eyebrow">HOW TO REACH</span><h2>Wedding <em>Venue</em></h2>
+          <p id="venueFullName">Rambagh Palace, Jaipur</p>
+          <div class="restored-map-wrap"><iframe id="venueMapFrame" title="Wedding venue map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          <a id="venueMapLink" class="text-control" href="https://maps.google.com/?q=Rambagh+Palace+Jaipur" target="_blank" rel="noopener">Open Google Maps ↗</a>
+        </section>
+        <section id="rsvp" class="luxury-celebrations"><span class="eyebrow">KINDLY RESPOND</span><h2>Confirm Your <em>Presence</em></h2>
+          <form id="restoredRsvpForm" class="restored-rsvp">
+            <input id="rsvpGuestName" required maxlength="120" placeholder="Your full name / family name">
+            <select id="rsvpAttendance"><option value="Joyfully accepts">Yes, I will be there</option><option value="Regretfully declines">Sorry, I can't come</option></select>
+            <select id="rsvpGuests"><option>1 Guest</option><option selected>2 Guests</option><option>3–4 Family Members</option><option>5+ Family</option></select>
+            <button class="text-control" type="submit">Send RSVP on WhatsApp</button>
+          </form>
+        </section>
 
         <section class="closing-section">
           <span class="ornament" aria-hidden="true">❀</span>
@@ -457,7 +500,16 @@
       dateLabel: "19 FEBRUARY 2027",
       city: "Jaipur",
       state: "Rajasthan, India",
-      venueNote: "Exact venue and ceremony timings to follow.",
+      venueNote: "Rambagh Palace, Jaipur",
+      venueName: "Rambagh Palace, Jaipur",
+      venueMapUrl: "https://maps.google.com/?q=Rambagh+Palace+Jaipur",
+      balManuharMessage: "“Chachu ki shaadi mein jaldi-jaldi aana! Hum sab milkar khoob dance karenge aur mithai khayenge!”",
+      balManuharKids: "Aarohi, Vivaan, Myra & Kiara",
+      contacts: [
+        { role: "Papa (Father of Groom)", name: "Shri Ramesh Singhania", phone: "+919829000001" },
+        { role: "Bhai (Brother)", name: "Rohan Singhania", phone: "+919829000002" },
+        { role: "Fufaji & Buaji (Hospitality)", name: "Shri Ashok & Smt. Rekha Garg", phone: "+919829000003" }
+      ],
       tagline: "Two souls. One beautiful beginning.",
       groom: { name: "Aarav", parents: "Smt. Sunita & Shri Ramesh Singhania", bio: "His favourite adventure? A lifetime with her.", photo: DEFAULT_PHOTOS.groom },
       bride: { name: "Diya", parents: "Smt. Kavita & Shri Mahendra Rathore", bio: "Her favourite place? Right beside him.", photo: DEFAULT_PHOTOS.bride },
@@ -530,7 +582,8 @@
         const title = document.createElement("h3"); title.textContent = safeText(ev.name);
         const detail = document.createElement("p"); detail.textContent = safeText(ev.detail);
         const date = document.createElement("small"); date.textContent = safeText(ev.date);
-        content.append(tag, title, detail, date);
+        const meta = document.createElement("small"); meta.textContent = [ev.time, ev.venue, ev.dress ? "Dress code: " + ev.dress : ""].filter(Boolean).join(" · ");
+        content.append(tag, title, detail, date); if (meta.textContent) content.append(meta);
         article.append(content);
         const controls = document.createElement("div"); controls.className = "event-controls";
         const dotsWrap = document.createElement("div");
@@ -617,6 +670,10 @@
       $("heroCoupleImg").onerror = () => { $("heroCoupleImg").onerror = null; $("heroCoupleImg").src = DEFAULT_PHOTOS.couple; };
       $("heroPhoneSource").srcset = safeImageUrl((cfg.photos && cfg.photos.couplePhone) || (cfg.photos && cfg.photos.couple), DEFAULT_PHOTOS.couplePhone);
 
+      $("openingGroomThumb").src = safeImageUrl(cfg.groom && cfg.groom.photo, DEFAULT_PHOTOS.groom);
+      $("openingBrideThumb").src = safeImageUrl(cfg.bride && cfg.bride.photo, DEFAULT_PHOTOS.bride);
+      $("openingGroomThumb").onerror = () => { $("openingGroomThumb").onerror = null; $("openingGroomThumb").src = DEFAULT_PHOTOS.groom; };
+      $("openingBrideThumb").onerror = () => { $("openingBrideThumb").onerror = null; $("openingBrideThumb").src = DEFAULT_PHOTOS.bride; };
       $("groomImg").src = safeImageUrl(cfg.groom && cfg.groom.photo, DEFAULT_PHOTOS.groom);
       $("groomImg").onerror = () => { $("groomImg").onerror = null; $("groomImg").src = DEFAULT_PHOTOS.groom; };
       $("groomName").textContent = safeText(cfg.groom && cfg.groom.name, "Aarav");
@@ -632,6 +689,12 @@
       $("venueCity").replaceChildren(document.createTextNode("The city of "), Object.assign(document.createElement("em"), { textContent: city + "." }));
       $("venueState").textContent = safeText(cfg.state);
       $("venueNote").textContent = safeText(cfg.venueNote);
+      $("venueFullName").textContent = safeText(cfg.venueName, "Rambagh Palace, Jaipur");
+      $("venueMapFrame").src = "https://maps.google.com/maps?q=" + encodeURIComponent(cfg.venueName || "Rambagh Palace Jaipur") + "&z=14&output=embed";
+      $("venueMapLink").href = /^https:\/\//i.test(cfg.venueMapUrl || "") ? cfg.venueMapUrl : "https://maps.google.com/?q=" + encodeURIComponent(cfg.venueName || "Rambagh Palace Jaipur");
+      $("balManuharMessage").textContent = safeText(cfg.balManuharMessage, DEFAULT_CFG.balManuharMessage);
+      $("balManuharKids").textContent = "— " + safeText(cfg.balManuharKids, DEFAULT_CFG.balManuharKids);
+      renderFamilyContacts();
 
       renderCalendar();
       renderEvents();
@@ -639,6 +702,26 @@
       updateCountdown();
     }
 
+    function renderFamilyContacts() {
+      const wrap = $("familyContacts"); wrap.replaceChildren();
+      (Array.isArray(cfg.contacts) ? cfg.contacts : []).forEach(contact => {
+        const row=document.createElement("div"); row.className="restored-contact";
+        const info=document.createElement("div"), name=document.createElement("strong"), role=document.createElement("small");
+        name.textContent=safeText(contact.name,"Family contact"); role.textContent=safeText(contact.role); info.append(name,role);
+        const actions=document.createElement("div"), phone=String(contact.phone||"").replace(/[^+0-9]/g,"");
+        const call=document.createElement("a"); call.href="tel:"+phone; call.textContent="Call";
+        const wa=document.createElement("a"); wa.href="https://wa.me/"+phone.replace(/\D/g,""); wa.target="_blank"; wa.rel="noopener"; wa.textContent="WhatsApp";
+        actions.append(call,document.createTextNode(" · "),wa); row.append(info,actions); wrap.append(row);
+      });
+    }
+    function saveWeddingCalendar() {
+      const start=new Date(cfg.weddingDateISO||"2027-02-19T00:00"), end=new Date(start.getTime()+4*60*60*1000);
+      const stamp=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+      const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Shubh Vivah Studio//Card 04//EN","BEGIN:VEVENT","DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:"+safeText(cfg.groom?.name)+" & "+safeText(cfg.bride?.name)+" Wedding","LOCATION:"+safeText(cfg.venueName),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+      const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="Wedding_Invitation.ics"; a.click(); URL.revokeObjectURL(a.href);
+    }
+    $("sendKidsLove").addEventListener("click",()=>{const p=String(cfg.contacts?.[0]?.phone||"").replace(/\D/g,"");if(p)window.open("https://wa.me/"+p+"?text="+encodeURIComponent("Bal-Manuhar ki taraf se bachchon ko bahut saara pyaar! ♥"),"_blank","noopener");});
+    $("restoredRsvpForm").addEventListener("submit",e=>{e.preventDefault();const p=String(cfg.contacts?.[0]?.phone||"").replace(/\D/g,"");if(!p)return;const msg=encodeURIComponent("RSVP for "+safeText(cfg.groom?.name)+" & "+safeText(cfg.bride?.name)+" Wedding\nName: "+$("rsvpGuestName").value.trim()+"\nStatus: "+$("rsvpAttendance").value+"\nMembers: "+$("rsvpGuests").value);window.open("https://wa.me/"+p+"?text="+msg,"_blank","noopener");});
     function finishOpening() {
       clearTimeout(openingFallback); openingInProgress = false; invitationIsOpen = true;
       $("openingScene").hidden = true; $("openingScene").classList.remove("opening");
