@@ -43,6 +43,12 @@
       <div class="field"><label class="lbl" for="edCity">City</label><input id="edCity" class="inp" maxlength="100"></div>
       <div class="field"><label class="lbl" for="edState">State / country</label><input id="edState" class="inp" maxlength="160"></div>
       <div class="field"><label class="lbl" for="edVenueNote">Venue note</label><textarea id="edVenueNote" class="inp" rows="3" maxlength="500"></textarea></div>
+      <div class="field"><label class="lbl" for="edVenueName">Full venue name</label><input id="edVenueName" class="inp" maxlength="180"></div>
+      <div class="field"><label class="lbl" for="edVenueMapUrl">Google Maps link</label><input id="edVenueMapUrl" class="inp" type="url" maxlength="500"></div>
+      <div class="field"><label class="lbl" for="edBalKids">Bal-Manuhar kids' names</label><input id="edBalKids" class="inp" maxlength="180"></div>
+      <div class="field"><label class="lbl" for="edBalMessage">Bal-Manuhar message</label><textarea id="edBalMessage" class="inp" rows="3" maxlength="500"></textarea></div>
+      <h3 class="lbl mt-2">Family contact numbers (Call + WhatsApp)</h3>
+      <div id="familyContactFields" class="space-y-2"></div>
     </section>
     <section class="card rounded-2xl p-4 space-y-3">
       <h2 class="text-xs font-bold uppercase tracking-widest border-b border-[#eee2d3] pb-2 text-[#8c6b4f]">3. Couple & opening photos</h2>
@@ -103,6 +109,14 @@
       groom:{name:"Aarav",parents:"Smt. Sunita & Shri Ramesh Singhania",bio:"His favourite adventure? A lifetime with her.",photo:DEFAULT_PHOTOS.groom},
       bride:{name:"Diya",parents:"Smt. Kavita & Shri Mahendra Rathore",bio:"Her favourite place? Right beside him.",photo:DEFAULT_PHOTOS.bride},
       photos:{garden:DEFAULT_PHOTOS.garden,couple:DEFAULT_PHOTOS.couple,couplePhone:DEFAULT_PHOTOS.couple},
+      venueName:"Rambagh Palace, Jaipur", venueMapUrl:"https://maps.google.com/?q=Rambagh+Palace+Jaipur",
+      balManuharMessage:"“Chachu ki shaadi mein jaldi-jaldi aana! Hum sab milkar khoob dance karenge aur mithai khayenge!”",
+      balManuharKids:"Aarohi, Vivaan, Myra & Kiara",
+      contacts:[
+        {role:"Papa (Father of Groom)",name:"Shri Ramesh Singhania",phone:"+919829000001"},
+        {role:"Bhai (Brother)",name:"Rohan Singhania",phone:"+919829000002"},
+        {role:"Fufaji & Buaji (Hospitality)",name:"Shri Ashok & Smt. Rekha Garg",phone:"+919829000003"}
+      ],
       gallery:[DEFAULT_PHOTOS.couple, "https://cdn0.weddingwire.in/article/4377/original/1920/jpg/117734-top-wedding-photographers-in-delhi-the-wedding-conteurs.jpeg", "https://kompastour.com/useruploads/hotels/hotel_56f643dab7.jpg"],
       events:[
         {name:"Haldi Ceremony",tag:"TURMERIC & BLESSINGS",detail:"A joyful traditional haldi ritual with a ceremonial bowl of turmeric paste.",date:"Schedule to be announced",images:[DEFAULT_PHOTOS.haldi]},
@@ -139,7 +153,7 @@
     }
     function mergeConfig(d) {
       const x = d && typeof d === "object" ? d : {};
-      return { ...clone(DEFAULT_CFG), ...x, groom:{...clone(DEFAULT_CFG.groom),...(x.groom||{})}, bride:{...clone(DEFAULT_CFG.bride),...(x.bride||{})}, photos:{...clone(DEFAULT_CFG.photos),...(x.photos||{})}, gallery:Array.isArray(x.gallery)?x.gallery.filter(s=>typeof s==="string"):clone(DEFAULT_CFG.gallery), events:Array.isArray(x.events)?x.events.map(ev=>({...ev,images:Array.isArray(ev.images)?ev.images:[]})):clone(DEFAULT_CFG.events) };
+      return { ...clone(DEFAULT_CFG), ...x, groom:{...clone(DEFAULT_CFG.groom),...(x.groom||{})}, bride:{...clone(DEFAULT_CFG.bride),...(x.bride||{})}, photos:{...clone(DEFAULT_CFG.photos),...(x.photos||{})}, contacts:Array.isArray(x.contacts)?x.contacts.map((c,i)=>({...clone(DEFAULT_CFG.contacts[i]||{}),...c})):clone(DEFAULT_CFG.contacts), gallery:Array.isArray(x.gallery)?x.gallery.filter(s=>typeof s==="string"):clone(DEFAULT_CFG.gallery), events:Array.isArray(x.events)?x.events.map(ev=>({...ev,images:Array.isArray(ev.images)?ev.images:[]})):clone(DEFAULT_CFG.events) };
     }
     async function resolveMediaUrl(value){
       if(typeof value!=="string"||!/^https:\/\//i.test(value))return "";
@@ -159,6 +173,9 @@
       $("edBrideName").value=cfg.bride.name||""; $("edBrideParents").value=cfg.bride.parents||""; $("edBrideBio").value=cfg.bride.bio||"";
       $("edTagline").value=cfg.tagline||""; $("edDateLabel").value=cfg.dateLabel||""; $("edDateISO").value=(cfg.weddingDateISO||"2027-02-19T00:00").slice(0,16);
       $("edCity").value=cfg.city||""; $("edState").value=cfg.state||""; $("edVenueNote").value=cfg.venueNote||"";
+      $("edVenueName").value=cfg.venueName||""; $("edVenueMapUrl").value=cfg.venueMapUrl||"";
+      $("edBalKids").value=cfg.balManuharKids||""; $("edBalMessage").value=cfg.balManuharMessage||"";
+      renderFamilyContactFields();
       await Promise.all([
         setPreview("previewCouple",cfg.photos.couple),setPreview("previewGarden",cfg.photos.garden),
         setPreview("previewGroom",cfg.groom.photo),setPreview("previewBride",cfg.bride.photo)
@@ -170,16 +187,28 @@
       cfg.bride.name=$("edBrideName").value.trim(); cfg.bride.parents=$("edBrideParents").value.trim(); cfg.bride.bio=$("edBrideBio").value.trim();
       cfg.tagline=$("edTagline").value.trim(); cfg.dateLabel=$("edDateLabel").value.trim(); cfg.weddingDateISO=$("edDateISO").value;
       cfg.city=$("edCity").value.trim(); cfg.state=$("edState").value.trim(); cfg.venueNote=$("edVenueNote").value.trim();
-      cfg.events=Array.from($("eventsList").children).map(b=>({name:b.querySelector("[data-field=name]").value.trim(),tag:b.querySelector("[data-field=tag]").value.trim(),detail:b.querySelector("[data-field=detail]").value.trim(),date:b.querySelector("[data-field=date]").value.trim(),images:Array.isArray(b._eventImages)?b._eventImages:[]})).filter(e=>e.name);
+      cfg.venueName=$("edVenueName").value.trim(); cfg.venueMapUrl=$("edVenueMapUrl").value.trim();
+      cfg.balManuharKids=$("edBalKids").value.trim(); cfg.balManuharMessage=$("edBalMessage").value.trim();
+      cfg.contacts=Array.from($("familyContactFields").children).map((row)=>({role:row.querySelector("[data-contact=role]").value.trim(),name:row.querySelector("[data-contact=name]").value.trim(),phone:row.querySelector("[data-contact=phone]").value.trim()}));
+      cfg.events=Array.from($("eventsList").children).map(b=>({name:b.querySelector("[data-field=name]").value.trim(),tag:b.querySelector("[data-field=tag]").value.trim(),detail:b.querySelector("[data-field=detail]").value.trim(),date:b.querySelector("[data-field=date]").value.trim(),time:b.querySelector("[data-field=time]").value.trim(),venue:b.querySelector("[data-field=venue]").value.trim(),dress:b.querySelector("[data-field=dress]").value.trim(),images:Array.isArray(b._eventImages)?b._eventImages:[]})).filter(e=>e.name);
       return cfg;
     }
     async function renderGallery(){const w=$("galleryPreview");w.replaceChildren();const urls=await Promise.all((cfg.gallery||[]).map(resolveMediaUrl));urls.forEach((u,i)=>{const img=document.createElement("img");img.className="photo-preview";img.alt="Gallery "+(i+1);img.src=u;w.append(img);});}
     function makeField(l,v,f,p=""){const w=document.createElement("div");w.className="field";const lab=document.createElement("label");lab.className="lbl";lab.textContent=l;const i=document.createElement("input");i.className="inp";i.value=v||"";i.placeholder=p;i.maxLength=f==="detail"?500:180;i.dataset.field=f;w.append(lab,i);return w;}
+    function renderFamilyContactFields(){
+      const w=$("familyContactFields");w.replaceChildren();
+      (cfg.contacts||[]).forEach((c,i)=>{
+        const box=document.createElement("div");box.className="event-box";
+        box.append(makeField("Contact role",c.role,"role"),makeField("Contact name",c.name,"name"),makeField("Phone number",c.phone,"phone"));
+        box.querySelectorAll("input").forEach(input=>{input.dataset.contact=input.dataset.field;});
+        w.append(box);
+      });
+    }
     function renderEvents(){
       const w=$("eventsList");w.replaceChildren();
       cfg.events.forEach((ev,i)=>{
         const b=document.createElement("div");b.className="event-box";b._eventImages=Array.isArray(ev.images)?[...ev.images]:[];
-        const h=document.createElement("p");h.className="text-xs font-bold text-[#8c6b4f]";h.textContent="Event "+(i+1);b.append(h,makeField("Event name",ev.name,"name"),makeField("Tagline",ev.tag,"tag"),makeField("Short detail",ev.detail,"detail"),makeField("Date / venue",ev.date,"date"));
+        const h=document.createElement("p");h.className="text-xs font-bold text-[#8c6b4f]";h.textContent="Event "+(i+1);b.append(h,makeField("Event name",ev.name,"name"),makeField("Tagline",ev.tag,"tag"),makeField("Short detail",ev.detail,"detail"),makeField("Date",ev.date,"date"),makeField("Time",ev.time,"time"),makeField("Venue / hall",ev.venue,"venue"),makeField("Dress code",ev.dress,"dress"));
         const pw=document.createElement("div");pw.className="field";const lab=document.createElement("label");lab.className="lbl";lab.textContent="Event photos (up to 4)";const f=document.createElement("input");f.type="file";f.accept="image/jpeg,image/png,image/webp";f.multiple=true;f.className="text-xs w-full";const c=document.createElement("p");c.className="small-note";c.textContent=b._eventImages.length+" photo(s) saved.";
         f.addEventListener("change",async e=>{const files=Array.from(e.target.files||[]).slice(0,4);if(!files.length)return;try{setStatus("Uploading…");const u=await uploadFiles(files,"event-"+(i+1));b._eventImages=u;c.textContent=u.length+" photo(s) uploaded.";setStatus("Uploaded.");}catch(err){setStatus(err.message||String(err),true);}finally{f.value="";}});
         pw.append(lab,f,c);b.append(pw);const a=document.createElement("div");a.className="event-actions";const rm=document.createElement("button");rm.type="button";rm.className="text-xs font-bold text-red-700 underline";rm.textContent="Remove event";rm.addEventListener("click",()=>b.remove());a.append(rm);b.append(a);w.append(b);
