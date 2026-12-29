@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
       const amountRupees = Number(body.amountRupees);
       if (!/^[0-9a-f-]{36}$/i.test(customerId) || !/^[A-Za-z0-9_-]{1,80}$/.test(invitationId) ||
           !["Essential", "Premium", "Luxury", "Custom"].includes(packageName) ||
-          !designs[designName] || !Number.isSafeInteger(amountRupees) || amountRupees < 1 || amountRupees > 1000000) {
+          !designs[designName] || !Number.isSafeInteger(amountRupees) || amountRupees !== 999) {
         return json({ error: "Invalid customer, invitation, package, design or agreed amount" }, 400);
       }
       const { data: customer, error: customerError } = await admin.from("profiles")
@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
         });
       }
 
-      const amount = amountRupees * 100;
+      const amount = 99900;
       const rpResponse = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
         headers: {
