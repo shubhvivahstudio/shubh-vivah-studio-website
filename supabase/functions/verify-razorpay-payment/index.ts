@@ -102,6 +102,7 @@ Deno.serve(async (req) => {
       "Royal Red": "cards/card-01/index.html",
       "Royal Emerald": "cards/card-02/index.html",
       "Ivory Couture": "cards/card-03/index.html",
+      "Enchanted Garden": "cards/card-04/index.html",
     };
     const guestPath = guestPages[orderRow.design_name];
     if (guestPath) {
