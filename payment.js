@@ -10,7 +10,7 @@
     if (button) { button.disabled = true; button.textContent = "Preparing secure payment…"; }
     try {
       const saved = await saveDraft();
-      if (saved === false) throw new Error("Invitation save nahi hua. Pehle save karke dobara try karein.");
+      if (saved !== true) throw new Error("Invitation save nahi hua. Pehle save karke dobara try karein.");
       const { data: authData, error: authError } = await db.auth.getUser();
       if (authError || !authData?.user) throw new Error("Payment se pehle login karein.");
       const { data, error } = await db.functions.invoke("create-razorpay-order", {
