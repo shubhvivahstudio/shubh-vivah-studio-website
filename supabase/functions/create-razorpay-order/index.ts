@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
       const designName = String(body.designName ?? "");
       const amountRupees = Number(body.amountRupees);
       if (!/^[0-9a-f-]{36}$/i.test(customerId) || !/^[A-Za-z0-9_-]{1,80}$/.test(invitationId) ||
-          !["Essential", "Premium", "Luxury", "Custom"].includes(packageName) ||
+          !["Premium Luxury"].includes(packageName) ||
           !designs[designName] || !Number.isSafeInteger(amountRupees) || amountRupees !== 999) {
         return json({ error: "Invalid customer, invitation, package, design or agreed amount" }, 400);
       }
