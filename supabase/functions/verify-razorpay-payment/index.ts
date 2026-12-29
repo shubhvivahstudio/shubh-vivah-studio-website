@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     ]);
     if (!orderRes.ok || !paymentRes.ok) return json({ error: "Razorpay status could not be confirmed" }, 502);
     const [rpOrder, payment] = await Promise.all([orderRes.json(), paymentRes.json()]);
-    if (rpOrder.id !== orderId || rpOrder.amount !== orderRow.amount_paise ||
+    if (orderRow.amount_paise !== 99900 || rpOrder.id !== orderId || rpOrder.amount !== orderRow.amount_paise ||
         rpOrder.currency !== "INR" || payment.order_id !== orderId ||
         payment.amount !== orderRow.amount_paise || payment.currency !== "INR" ||
         payment.id !== paymentId) {
