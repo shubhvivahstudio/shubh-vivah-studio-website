@@ -130,6 +130,7 @@ header{
 .design-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .design-info h3{font:600 26px/1.05 var(--serif);color:var(--gold2)}
 .design-info p{font-size:11.5px;color:var(--muted);margin-top:3px}
+.price-tag{color:var(--gold2)!important;font-weight:700;letter-spacing:1px;font-size:13px!important;margin-top:8px!important}
 
 .card-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .action-view,.action-edit,.action-pay{
@@ -287,6 +288,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
             <div>
               <h3>Royal Red</h3>
               <p>Classic royal wedding experience</p>
+              <p class="price-tag">₹999 · Per Invitation</p>
             </div>
           </div>
           <div class="card-actions">
@@ -311,6 +313,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
             <div>
               <h3>Royal Emerald</h3>
               <p>Elegant palace-inspired invitation</p>
+              <p class="price-tag">₹999 · Per Invitation</p>
             </div>
           </div>
           <div class="card-actions">
@@ -335,6 +338,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
             <div>
               <h3>A Garden of Forever</h3>
               <p>Luxury ivory &amp; rose gatefold card</p>
+              <p class="price-tag">₹999 · Per Invitation</p>
             </div>
           </div>
           <div class="card-actions">
@@ -358,6 +362,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
             <div>
               <h3>Enchanted Garden Wedding</h3>
               <p>Royal emerald garden &amp; champagne gold invitation</p>
+              <p class="price-tag">₹999 · Per Invitation</p>
             </div>
           </div>
           <div class="card-actions">
@@ -373,48 +378,22 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#0f070b}
 <section id="packages" style="background:#1b0e14;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="container">
     <div class="section-head">
-      <div class="kicker">Choose Your Experience</div>
-      <h2>A Package for Every Celebration</h2>
-      <p>Choose a package for any of our four invitation designs: Royal Red (Card 01), Royal Emerald (Card 02), Ivory Couture (Card 03), or Enchanted Garden (Card 04). Package features can be paired with any of our four invitation designs. Contact us on WhatsApp for personalised pricing.</p>
+      <div class="kicker">One Signature Price</div>
+      <h2>Luxury, Made Personal</h2>
+      <p>All four signature wedding invitation designs are available at one transparent price. Create your invitation, save your draft, and pay securely when it is ready.</p>
     </div>
-
-    <div class="package-grid">
-      <article class="package-card">
-        <div class="package-label">The Essential</div>
-        <h3>Classic</h3>
-        <p>Elegant digital invitation for a refined announcement.</p>
-        <ul>
-          <li>Personalised wedding details</li>
-          <li>Elegant invitation design</li>
-          <li>Easy sharing with family</li>
+    <div class="package-grid" style="grid-template-columns:minmax(0,560px);justify-content:center">
+      <article class="package-card featured" style="text-align:center">
+        <div class="package-label">All Four Designs · Same Price</div>
+        <h3 style="font-size:54px">₹999</h3>
+        <p style="min-height:0">Per invitation · One-time payment</p>
+        <ul style="text-align:left">
+          <li>Choose any of the four signature designs</li>
+          <li>Personalise your wedding invitation</li>
+          <li>Save and edit your draft before payment</li>
+          <li>Guest link unlocks only after payment verification</li>
         </ul>
-        <a class="btn btn-outline" href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20am%20interested%20in%20the%20Essential%20package.%20Please%20share%20the%20price%2C%20features%20and%20available%20invitation%20designs." target="_blank" rel="noopener noreferrer">Get Details on WhatsApp</a>
-      </article>
-
-      <article class="package-card featured">
-        <div class="package-label">Most Loved</div>
-        <h3>Premium</h3>
-        <p>A richer invitation experience with dedicated studio access.</p>
-        <ul>
-          <li>Premium visual styling</li>
-          <li>Personalised couple details</li>
-          <li>Event information &amp; map links</li>
-          <li>Mobile-friendly experience</li>
-        </ul>
-        <a class="btn btn-outline" href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20am%20interested%20in%20the%20Premium%20package.%20Please%20share%20the%20price%2C%20features%20and%20available%20invitation%20designs." target="_blank" rel="noopener noreferrer">Get Details on WhatsApp</a>
-      </article>
-
-      <article class="package-card">
-        <div class="package-label">Couture Atelier</div>
-        <h3>Luxury</h3>
-        <p>A statement-making invitation inspired by royal celebrations.</p>
-        <ul>
-          <li>Luxury invitation styling</li>
-          <li>Private per-card editor access</li>
-          <li>Wedding events &amp; galleries</li>
-          <li>Concierge presentation</li>
-        </ul>
-        <a class="btn btn-outline" href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20am%20interested%20in%20the%20Luxury%20package.%20Please%20share%20the%20price%2C%20features%20and%20available%20invitation%20designs." target="_blank" rel="noopener noreferrer">Get Details on WhatsApp</a>
+        <a class="btn" href="#designs">Choose Your Invitation</a>
       </article>
     </div>
   </div>
