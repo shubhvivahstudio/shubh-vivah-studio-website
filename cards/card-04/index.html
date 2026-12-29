@@ -438,17 +438,17 @@
 
     const ASSET_BASE = "https://id-preview--f7e3404f-5f34-4ab7-9e9a-476233a2f63e.lovable.app";
     const DEFAULT_PHOTOS = {
-      garden: ASSET_BASE + "/__l5e/assets-v1/1e48a2ec-d912-4668-a601-100f834a4e9d/romantic-garden.png",
-      couple: ASSET_BASE + "/__l5e/assets-v1/2284094e-d3f4-4f2b-9f57-6aff43dd4e62/couple-hq.webp",
-      couplePhone: ASSET_BASE + "/__l5e/assets-v1/cca39fc4-9c71-4766-92dd-d23456e83f63/couple-phone.webp",
-      groom: ASSET_BASE + "/__l5e/assets-v1/92986b47-4e0d-4534-8a16-d873324cc3e1/groom.webp",
-      bride: ASSET_BASE + "/__l5e/assets-v1/01c5e34b-1e84-4b60-a4ec-e522c9b1b24e/bride.webp",
-      walk: ASSET_BASE + "/__l5e/assets-v1/aa9c3da7-1a34-4f7b-8a6b-91b6d187acc1/garden-walk.webp",
-      together: ASSET_BASE + "/__l5e/assets-v1/e5efa376-502a-4bd5-92fe-3cb28f788610/together.webp",
-      forever: ASSET_BASE + "/__l5e/assets-v1/efda63dc-c439-4342-bc1e-b683e44fc044/forever.webp",
-      haldi: ASSET_BASE + "/__l5e/assets-v1/939879d8-5db1-479d-b691-f87a46f5254d/haldi.webp",
-      sangeet: ASSET_BASE + "/__l5e/assets-v1/b0cc89be-702e-4935-8fbc-eb5da76e6922/sangeet.webp",
-      wedding: ASSET_BASE + "/__l5e/assets-v1/66b9dbf0-d11f-4a75-9366-4ebb93e66df8/wedding.webp"
+      garden: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
+      couple: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
+      couplePhone: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
+      groom: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=1000&q=85",
+      bride: "https://images.unsplash.com/photo-1742891602201-c208fc4d5c8e?auto=format&fit=crop&w=1200&q=85",
+      walk: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
+      together: "https://images.unsplash.com/photo-1777312378334-9d5f3a01a938?auto=format&fit=crop&w=1400&q=85",
+      forever: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
+      haldi: "https://images.unsplash.com/photo-1780227103127-399b439cdd4a?auto=format&fit=crop&w=1400&q=85",
+      sangeet: "https://images.unsplash.com/photo-1774437680301-38dded14a9ba?auto=format&fit=crop&w=1400&q=85",
+      wedding: "https://images.unsplash.com/photo-1777312378334-9d5f3a01a938?auto=format&fit=crop&w=1400&q=85"
     };
 
     const DEFAULT_CFG = {
@@ -517,7 +517,7 @@
         article.className = "photo-event";
         const imgEls = imgs.map((url, idx) => {
           const img = document.createElement("img");
-          img.src = safeImageUrl(url, DEFAULT_PHOTOS.wedding); img.alt = safeText(ev.name, "Wedding ceremony"); img.className = idx === 0 ? "event-photo active" : "event-photo";
+          img.src = safeImageUrl(url, DEFAULT_PHOTOS.wedding); img.onerror = () => { img.onerror = null; img.src = DEFAULT_PHOTOS.wedding; }; img.alt = safeText(ev.name, "Wedding ceremony"); img.className = idx === 0 ? "event-photo active" : "event-photo";
           article.append(img);
           return img;
         });
@@ -562,7 +562,7 @@
       const wrap = $("galleryGrid"); wrap.innerHTML = "";
       (cfg.gallery || []).forEach((url, idx) => {
         const btn = document.createElement("button"); btn.type = "button";
-        const img = document.createElement("img"); img.src = safeImageUrl(url, DEFAULT_PHOTOS.couple); img.alt = `Gallery photo ${idx + 1}`; img.loading = "lazy";
+        const img = document.createElement("img"); img.src = safeImageUrl(url, DEFAULT_PHOTOS.couple); img.onerror = () => { img.onerror = null; img.src = DEFAULT_PHOTOS.couple; }; img.alt = `Gallery photo ${idx + 1}`; img.loading = "lazy";
         const overlay = document.createElement("span");
         const number = document.createElement("span"); number.textContent = String(idx + 1).padStart(2, "0");
         const ornament = document.createElement("span"); ornament.textContent = "✧";
@@ -573,8 +573,11 @@
     }
 
     function safeImageUrl(value, fallback) {
-      try { const u = new URL(String(value || ""), window.location.href); return u.protocol === "https:" ? u.href : fallback; }
-      catch (_) { return fallback; }
+      try {
+        const u = new URL(String(value || ""), window.location.href);
+        if (u.protocol !== "https:" || u.hostname.includes("lovable.app")) return fallback;
+        return u.href;
+      } catch (_) { return fallback; }
     }
     function safeText(value, fallback = "") {
       return typeof value === "string" ? value.slice(0, 2000) : fallback;
@@ -606,15 +609,19 @@
       $("heroTagline").textContent = safeText(cfg.tagline);
 
       $("openingGardenImg").src = safeImageUrl(cfg.photos && cfg.photos.garden, DEFAULT_PHOTOS.garden);
+      $("openingGardenImg").onerror = () => { $("openingGardenImg").onerror = null; $("openingGardenImg").src = DEFAULT_PHOTOS.garden; };
       $("heroCoupleImg").src = safeImageUrl(cfg.photos && cfg.photos.couple, DEFAULT_PHOTOS.couple);
+      $("heroCoupleImg").onerror = () => { $("heroCoupleImg").onerror = null; $("heroCoupleImg").src = DEFAULT_PHOTOS.couple; };
       $("heroPhoneSource").srcset = safeImageUrl((cfg.photos && cfg.photos.couplePhone) || (cfg.photos && cfg.photos.couple), DEFAULT_PHOTOS.couplePhone);
 
       $("groomImg").src = safeImageUrl(cfg.groom && cfg.groom.photo, DEFAULT_PHOTOS.groom);
+      $("groomImg").onerror = () => { $("groomImg").onerror = null; $("groomImg").src = DEFAULT_PHOTOS.groom; };
       $("groomName").textContent = safeText(cfg.groom && cfg.groom.name, "Aarav");
       $("groomParents").textContent = safeText(cfg.groom && cfg.groom.parents);
       $("groomBio").textContent = safeText(cfg.groom && cfg.groom.bio);
 
       $("brideImg").src = safeImageUrl(cfg.bride && cfg.bride.photo, DEFAULT_PHOTOS.bride);
+      $("brideImg").onerror = () => { $("brideImg").onerror = null; $("brideImg").src = DEFAULT_PHOTOS.bride; };
       $("brideName").textContent = safeText(cfg.bride && cfg.bride.name, "Diya");
       $("brideParents").textContent = safeText(cfg.bride && cfg.bride.parents);
       $("brideBio").textContent = safeText(cfg.bride && cfg.bride.bio);
@@ -691,6 +698,7 @@
       if (!g.length) return;
       currentPhoto = (idx + g.length) % g.length;
       $("galleryImage").src = safeImageUrl(g[currentPhoto], DEFAULT_PHOTOS.couple);
+      $("galleryImage").onerror = () => { $("galleryImage").onerror = null; $("galleryImage").src = DEFAULT_PHOTOS.couple; };
       $("galleryCounter").textContent = `${currentPhoto + 1} / ${g.length}`;
     }
     function openGallery(idx) { showGalleryPhoto(idx); $("galleryDialog").showModal(); }
