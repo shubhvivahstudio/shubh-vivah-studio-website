@@ -10,11 +10,13 @@ const designs: Record<string, string> = {
   "Royal Red": "cards/card-01/editor.html",
   "Royal Emerald": "cards/card-02/editor.html",
   "Ivory Couture": "cards/card-03/editor.html",
+  "Enchanted Garden": "cards/card-04/editor.html",
 };
 const templates: Record<string, string> = {
   "Royal Red": "card-01",
   "Royal Emerald": "card-02",
   "Ivory Couture": "card-03",
+  "Enchanted Garden": "card-04",
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...cors, "Content-Type": "application/json" },
