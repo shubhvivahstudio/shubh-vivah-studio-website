@@ -126,7 +126,7 @@
       try {
         const q = sb.from("orders").select("status, payment_status, order_status, design_name").eq("customer_id", currentUser.id).eq("design_name", "Enchanted Garden").eq("invitation_id", id);
         const { data, error } = await q.limit(20);
-        if (!error && Array.isArray(data)) paymentVerified = data.some(r => ["paid","verified","captured","completed"].includes(String(r.payment_status || r.order_status || r.status || "").toLowerCase()));
+        if (!error && Array.isArray(data)) paymentVerified = data.some(r => [r.payment_status, r.order_status, r.status].some(v => ["paid","verified","captured","completed"].includes(String(v || "").toLowerCase())));
       } catch (_) { paymentVerified = false; }
       updatePaymentLockUI(); return paymentVerified;
     }
@@ -202,7 +202,7 @@
     function syncViewBtn(id){const u=new URL("index.html",window.location.href);u.searchParams.set("id",id);$("viewBtn").href=u.href;}
     async function saveCard(){
       if(busy||!currentUser){showAuth(true);return false;}
-      let id=cleanId($("edId").value)||("card3-"+crypto.randomUUID().replace(/-/g,"").slice(0,16));
+      let id=cleanId($("edId").value)||("card4-"+crypto.randomUUID().replace(/-/g,"").slice(0,16));
       collectForm();$("edId").value=id;busy=true;updatePaymentLockUI();
       const res=loadedRecord?await sb.from("invitations").update({template:"card-04",data:cfg}).eq("id",id).select("id,user_id").maybeSingle():await sb.from("invitations").insert({id,user_id:currentUser.id,template:"card-04",data:cfg}).select("id,user_id").maybeSingle();
       busy=false;updatePaymentLockUI();
