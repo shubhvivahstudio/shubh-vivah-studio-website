@@ -437,17 +437,19 @@
     const sb = window.supabase.createClient(svsConfig.supabaseUrl, svsConfig.supabasePublishableKey);
 
     const DEFAULT_PHOTOS = {
-      garden: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
-      couple: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
-      couplePhone: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
-      groom: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=1000&q=85",
-      bride: "https://images.unsplash.com/photo-1742891602201-c208fc4d5c8e?auto=format&fit=crop&w=1200&q=85",
-      walk: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
-      together: "https://images.unsplash.com/photo-1777312378334-9d5f3a01a938?auto=format&fit=crop&w=1400&q=85",
-      forever: "https://images.unsplash.com/photo-1722805740177-04256b6517f2?auto=format&fit=crop&w=2200&q=85",
-      haldi: "https://images.unsplash.com/photo-1780227103127-399b439cdd4a?auto=format&fit=crop&w=1400&q=85",
-      sangeet: "https://images.unsplash.com/photo-1774437680301-38dded14a9ba?auto=format&fit=crop&w=1400&q=85",
-      wedding: "https://images.unsplash.com/photo-1777312378334-9d5f3a01a938?auto=format&fit=crop&w=1400&q=85"
+      garden: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      couple: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      couplePhone: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      groom: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      bride: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      walk: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      together: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      forever: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg",
+      haldi: "https://upload.wikimedia.org/wikipedia/commons/5/54/Raw_turmeric_paste_for_haldi_ceremony_in_Indian_wedding.jpg",
+      mehendi: "https://images.pexels.com/photos/11657640/pexels-photo-11657640.jpeg",
+      sangeet: "https://images.pexels.com/photos/33078530/pexels-photo-33078530.jpeg",
+      reception: "https://images.pexels.com/photos/29967503/pexels-photo-29967503.jpeg",
+      wedding: "https://images.pexels.com/photos/36248940/pexels-photo-36248940.jpeg"
     };
 
     const DEFAULT_CFG = {
@@ -462,9 +464,11 @@
       photos: { garden: DEFAULT_PHOTOS.garden, couple: DEFAULT_PHOTOS.couple, couplePhone: DEFAULT_PHOTOS.couplePhone },
       gallery: [DEFAULT_PHOTOS.couple, DEFAULT_PHOTOS.walk, DEFAULT_PHOTOS.together, DEFAULT_PHOTOS.forever],
       events: [
-        { name: "Haldi & Mehendi", tag: "SUNSHINE & HENNA", detail: "Golden moments. Colourful beginnings.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.haldi, DEFAULT_PHOTOS.bride, DEFAULT_PHOTOS.walk] },
-        { name: "Sangeet Night", tag: "DANCE UNDER THE STARS", detail: "An evening of celebration, magic & a little mischief.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.sangeet, DEFAULT_PHOTOS.together, DEFAULT_PHOTOS.forever] },
-        { name: "The Wedding", tag: "SEVEN VOWS. ONE FOREVER.", detail: "A sacred promise, surrounded by love.", date: "12 April 2027 · Jaipur", images: [DEFAULT_PHOTOS.wedding, DEFAULT_PHOTOS.couple, DEFAULT_PHOTOS.forever] }
+        { name: "Haldi Ceremony", tag: "TURMERIC & BLESSINGS", detail: "A joyful traditional haldi ritual with a ceremonial bowl of turmeric paste.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.haldi] },
+        { name: "Mehendi Ceremony", tag: "HENNA & MARIGOLDS", detail: "Intricate bridal mehendi, bangles and beautiful traditions.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.mehendi] },
+        { name: "Sangeet Night", tag: "MUSIC, DANCE & CELEBRATION", detail: "A vibrant Indian pre-wedding celebration filled with colour and joy.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.sangeet] },
+        { name: "Wedding Reception", tag: "AN EVENING OF ELEGANCE", detail: "A grand celebration with a royal Indian reception setting.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.reception] },
+        { name: "The Wedding", tag: "SEVEN VOWS. ONE FOREVER.", detail: "A sacred promise, surrounded by love.", date: "12 April 2027 · Jaipur", images: [DEFAULT_PHOTOS.wedding] }
       ]
     };
 
