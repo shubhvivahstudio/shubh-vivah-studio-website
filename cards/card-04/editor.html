@@ -7,6 +7,7 @@
   <title>Shubh Vivah Studio — Card-04 Editor</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../config.js"></script>
+  <script src="../../payment.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -71,6 +72,7 @@
     <section class="card rounded-2xl p-4 space-y-3 sticky bottom-2">
       <p id="paymentStatusBadge" class="small-note font-semibold text-center">Payment Status: Checking...</p>
       <button id="saveBtn" type="button" class="btn w-full bg-[#8c6b4f] text-white">Save invitation</button>
+      <button type="button" id="payNowBtn" class="action-pay" style="width:100%;margin-top:10px">Pay ₹999 · Secure Razorpay</button>
       <div class="grid grid-cols-2 gap-2"><a id="viewBtn" href="index.html" target="_blank" rel="noopener" class="btn border border-[#8c6b4f] text-[#8c6b4f] text-center">View card</a><button id="copyBtn" type="button" class="btn border border-[#cbb7a0] text-[#5e4735]">Copy guest link</button></div>
       <button id="adminVideoBtn" type="button" class="hidden btn w-full bg-[#14734a] text-white">Download Reel Video · Owner only</button>
       <p id="status" class="status text-center" role="status" aria-live="polite">Ready.</p>
@@ -251,6 +253,9 @@
     $("addEventBtn").addEventListener("click",()=>{collectForm();cfg.events.push({name:"New Event",tag:"CELEBRATION",detail:"",date:"",images:[]});renderEvents();});
     (async()=>{await fillForm();const {data}=await sb.auth.getUser();await setUser(data?.user||null);const q=new URLSearchParams(location.search).get("id");if(q&&cleanId(q)){$("edId").value=q;if(currentUser)await loadCard();}})();
   })();
+
+    const payNowButton = document.getElementById("payNowBtn");
+    if (payNowButton) payNowButton.addEventListener("click", () => window.SVS_startCheckout({ db: sb, getInvitationId: () => $("edId").value.trim(), designName: "Enchanted Garden", saveDraft: async () => await saveCard(), button: payNowButton, setStatus: (m)=>setStatus(m,true) }));
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
 </body>

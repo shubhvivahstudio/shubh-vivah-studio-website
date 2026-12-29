@@ -62,6 +62,7 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../config.js"></script>
+  <script src="../../payment.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -135,9 +136,10 @@
       <div id="statusBox" class="status" role="status" aria-live="polite"></div>
       <div class="row" style="margin-top:10px;">
         <button id="saveBtn" type="button" class="btn">Save &amp; Publish to Supabase</button>
-        <button id="copyGuestBtn" type="button" class="btn btn-ghost">Copy Guest Link</button>
+        <button id="copyGuestBtn type="button" class="btn btn-ghost">Copy Guest Link</button>
         <button id="adminVideoBtn" type="button" class="btn btn-ghost" hidden>Owner/Admin Video Studio</button>
       </div>
+      <button type="button" id="payNowBtn" class="action-pay" style="width:100%;margin-top:10px">Pay ₹999 · Secure Razorpay</button>
       <div style="margin-top:12px;"><label>Customer Guest Link (No Edit Controls)</label><div id="guestLinkBox" class="link-box"></div></div>
     </div>
   </div>
@@ -313,7 +315,7 @@
 
       async function saveToSupabase() {
         const payload = collectPayload();
-        if (!window.SVS_USER) { setStatus("Please login first.", true); return; }
+        if (!window.SVS_USER) { setStatus("Please login first.", true); return false; }
         if (!payload.id || payload.id === DEFAULTS.id) payload.id = "svs-" + crypto.randomUUID().replace(/-/g, "");
         $("invId").value = payload.id; $("saveBtn").disabled = true; $("saveBtn").textContent = "Saving…";
         try {
@@ -321,8 +323,8 @@
           if (checkError) throw checkError;
           if (existing && existing.template && existing.template !== "card-02") throw new Error("This ID belongs to another design. Open its matching editor from Dashboard.");
           const { error } = await sb.from("invitations").upsert({ ...payload, user_id: window.SVS_USER.id });
-          if (error) throw error; await checkPaymentVerification(payload.id); refreshGuestLink(); setStatus(window.SVS_PAYMENT_VERIFIED ? `Saved "${payload.id}"! Guest link unlocked.` : `Draft "${payload.id}" saved. Guest link payment verification ke baad unlock hoga.`, false);
-        } catch (saveError) { setStatus(saveError.message || "Save fail hua. RLS policy ya photo size check karo.", true); }
+          if (error) throw error; await checkPaymentVerification(payload.id); refreshGuestLink(); setStatus(window.SVS_PAYMENT_VERIFIED ? `Saved "${payload.id}"! Guest link unlocked.` : `Draft "${payload.id}" saved. Guest link payment verification ke baad unlock hoga.`, false); return true;
+        } catch (saveError) { setStatus(saveError.message || "Save fail hua. RLS policy ya photo size check karo.", true); return false; }
         finally { $("saveBtn").disabled = false; $("saveBtn").textContent = "Save Invitation"; updatePaymentLockUI(); }
       }
 
@@ -345,6 +347,9 @@
       const qId = new URLSearchParams(window.location.search).get("id");
       if (qId) { $("invId").value = qId; refreshGuestLink(); }
     })();
+
+    const payNowButton = document.getElementById("payNowBtn");
+    if (payNowButton) payNowButton.addEventListener("click", () => window.SVS_startCheckout({ db: sb, getInvitationId: () => $("invId").value.trim(), designName: "Royal Emerald", saveDraft: async () => await saveToSupabase(), button: payNowButton, setStatus: (m)=>setStatus(m,true) }));
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
 </body>
