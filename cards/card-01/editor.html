@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../config.js"></script>
+  <script src="../../payment.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
   <style>
@@ -113,6 +114,7 @@
     <div class="royal-card rounded-2xl p-4 space-y-2.5 sticky bottom-3">
       <p id="paymentStatusBadge" class="text-[11px] text-center text-[#f3e5ab]/80">Payment Status: Checking...</p>
       <button type="button" onclick="saveToSupabase()" id="saveBtn"
+      <button type="button" id="payNowBtn" class="action-pay" style="width:100%;margin-top:10px">Pay ₹999 · Secure Razorpay</button>
         class="w-full py-3 rounded-xl bg-gradient-to-r from-[#f3e5ab] via-[#d4af37] to-[#b0891d] text-[#1a0305] font-bold text-xs uppercase tracking-wider">
         Save To Supabase (Card-01)
       </button>
@@ -390,7 +392,7 @@
     }
 
     async function saveToSupabase() {
-      if (!window.SVS_USER) { showStatus('Please login first.'); return; }
+      if (!window.SVS_USER) { showStatus('Please login first.'); return false; }
       var cleanId = (document.getElementById('edInviteId').value.trim() || cfg.inviteId).replace(/[^a-zA-Z0-9_-]/g, '');
       if (!cleanId || cleanId === DEFAULT_CFG.inviteId) cleanId = 'SVS-' + crypto.randomUUID().replace(/-/g, '').toUpperCase();
       cfg.inviteId = cleanId; document.getElementById('edInviteId').value = cleanId;
@@ -404,12 +406,12 @@
       cfg.story = Array.prototype.map.call(document.getElementById('edStoryList').children, function(box) { return { year: box.querySelector('[data-field="year"]').value.trim(), title: box.querySelector('[data-field="title"]').value.trim(), desc: box.querySelector('[data-field="desc"]').value.trim() }; }).filter(function(s) { return s.title || s.desc; });
       cfg.functions = Array.prototype.map.call(document.getElementById('edFunctionList').children, function(box, i) { return { name: box.querySelector('[data-field="name"]').value.trim(), date: box.querySelector('[data-field="date"]').value.trim(), venue: box.querySelector('[data-field="venue"]').value.trim(), map: box.querySelector('[data-field="map"]').value.trim(), image: (cfg.functions[i] && cfg.functions[i].image) || '' }; }).filter(function(f) { return f.name; });
       var existing = await sb.from('invitations').select('template').eq('id', cleanId).maybeSingle();
-      if (existing.error) { showStatus('Invitation ownership could not be checked. Please try again.'); return; }
-      if (existing.data && existing.data.template && existing.data.template !== 'card-01') { showStatus('This ID belongs to another design. Open the matching editor from Dashboard.'); return; }
+      if (existing.error) { showStatus('Invitation ownership could not be checked. Please try again.'); return false; }
+      if (existing.data && existing.data.template && existing.data.template !== 'card-01') { showStatus('This ID belongs to another design. Open the matching editor from Dashboard.'); return false; }
       showStatus('Saving to Supabase...'); var btn = document.getElementById('saveBtn'); btn.disabled = true;
       var res = await sb.from('invitations').upsert({ id: cleanId, user_id: window.SVS_USER.id, template: 'card-01', data: cfg });
       btn.disabled = false;
-      if (res.error) showStatus('Error: ' + res.error.message); else { await checkPaymentVerification(cleanId); updateGuestLinkBtn(cleanId); showStatus(window.SVS_PAYMENT_VERIFIED ? 'Saved to Supabase! Guest link unlocked.' : 'Draft saved to Supabase. Payment verify hone ke baad Guest Card aur Copy Link unlock honge.'); }
+      if (res.error) { showStatus('Error: ' + res.error.message); return false; } else { await checkPaymentVerification(cleanId); updateGuestLinkBtn(cleanId); showStatus(window.SVS_PAYMENT_VERIFIED ? 'Saved to Supabase! Guest link unlocked.' : 'Draft saved to Supabase. Payment verify hone ke baad Guest Card aur Copy Link unlock honge.'); return true; }
     }
 
     function handleOpenGuestClick(e) { if (!window.SVS_PAYMENT_VERIFIED) { if (e) e.preventDefault(); showStatus('Verified payment ke bina Guest Card open/share locked hai.'); return false; } return true; }
@@ -421,6 +423,9 @@
     }
 
     loadForm();
+
+    const payNowButton = document.getElementById("payNowBtn");
+    if (payNowButton) payNowButton.addEventListener("click", () => window.SVS_startCheckout({ db: sb, invitationId: document.getElementById('edInviteId').value.trim() || cfg.inviteId, designName: "Royal Red", saveDraft: async () => { saveToSupabase(); }, button: payNowButton, setStatus: showStatus }));
   </script>
   <a href="https://wa.me/919797314428?text=Hello%20Shubh%20Vivah%20Studio%2C%20I%20need%20help" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:14px;z-index:9999;background:#168b50;color:white;padding:11px 15px;border-radius:25px;text-decoration:none;font:600 13px Arial,sans-serif">WhatsApp Support</a>
 </body>
