@@ -67,6 +67,9 @@ Deno.serve(async (req) => {
       const pending = (priorOrders || []).find((row) =>
         row.razorpay_order_id && !["failed","refunded"].includes(String(row.payment_status || "").toLowerCase())
       );
+      if (pending && Number(pending.amount_paise) !== 99900) {
+        return json({ error: "An older payment request exists for this invitation. Please contact Shubh Vivah Studio before paying." }, 409);
+      }
       if (pending) return json({ created: true, reused: true, localOrderId: pending.id, amount: pending.amount_paise });
       const amount = 99900;
       const packageName = "Premium Luxury";
@@ -184,7 +187,7 @@ Deno.serve(async (req) => {
       if (orderError || !order) return json({ error: "This payment request is not assigned to your account" }, 403);
       if (order.payment_status === "paid") return json({ alreadyPaid: true, designName: order.design_name, invitationId: order.invitation_id });
       if (!order.invitation_id || !order.razorpay_order_id || !designs[order.design_name] || order.currency !== "INR" ||
-          !Number.isSafeInteger(order.amount_paise) || order.amount_paise < 100) {
+          !Number.isSafeInteger(order.amount_paise) || order.amount_paise !== 99900) {
         return json({ error: "Payment request is incomplete. Contact the studio." }, 409);
       }
 
