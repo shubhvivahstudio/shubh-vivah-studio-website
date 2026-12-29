@@ -383,6 +383,7 @@
             <p id="countdownLabel">12 April 2027 · Monday · Jaipur</p>
             <small>Counting to the start of our wedding day, India time.</small>
             <div><button id="pauseCountdown" class="text-control" type="button">Ⅱ Pause countdown</button></div>
+            <div><button id="saveWeddingDate" class="text-control" type="button">Add Wedding To Calendar</button></div>
           </div>
 
           <section id="calendarPanel" class="calendar-panel" aria-label="Wedding date calendar">
@@ -516,11 +517,11 @@
       photos: { garden: DEFAULT_PHOTOS.garden, couple: DEFAULT_PHOTOS.couple, couplePhone: DEFAULT_PHOTOS.couplePhone },
       gallery: [DEFAULT_PHOTOS.couple, DEFAULT_PHOTOS.walk, DEFAULT_PHOTOS.together, DEFAULT_PHOTOS.forever],
       events: [
-        { name: "Haldi Ceremony", tag: "TURMERIC & BLESSINGS", detail: "A joyful traditional haldi ritual with a ceremonial bowl of turmeric paste.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.haldi] },
-        { name: "Mehendi Ceremony", tag: "HENNA & MARIGOLDS", detail: "Intricate bridal mehendi, bangles and beautiful traditions.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.mehendi] },
-        { name: "Sangeet Night", tag: "MUSIC, DANCE & CELEBRATION", detail: "A vibrant Indian pre-wedding celebration filled with colour and joy.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.sangeet] },
-        { name: "Wedding Reception", tag: "AN EVENING OF ELEGANCE", detail: "A grand celebration with a royal Indian reception setting.", date: "Schedule to be announced", images: [DEFAULT_PHOTOS.reception] },
-        { name: "The Wedding", tag: "SEVEN VOWS. ONE FOREVER.", detail: "A sacred promise, surrounded by love.", date: "12 April 2027 · Jaipur", images: [DEFAULT_PHOTOS.wedding] }
+        { name: "Haldi Ceremony", tag: "TURMERIC & BLESSINGS", detail: "A joyful traditional haldi ritual with a ceremonial bowl of turmeric paste.", date: "18 February 2027", time: "10:30 AM Onwards", venue: "Surya Garden Lawn", dress: "Marigold & Ivory", images: [DEFAULT_PHOTOS.haldi] },
+        { name: "Mehendi Carnival", tag: "HENNA & MARIGOLDS", detail: "Intricate bridal mehendi, bangles and beautiful traditions.", date: "18 February 2027", time: "04:00 PM Onwards", venue: "Botanical Courtyard", dress: "Emerald & Lime", images: [DEFAULT_PHOTOS.mehendi] },
+        { name: "Royal Sangeet", tag: "MUSIC, DANCE & CELEBRATION", detail: "A vibrant Indian pre-wedding celebration filled with colour and joy.", date: "18 February 2027", time: "07:30 PM Onwards", venue: "Crystal Ballroom", dress: "Glam & Shimmer", images: [DEFAULT_PHOTOS.sangeet] },
+        { name: "Shubh Wedding", tag: "SEVEN VOWS. ONE FOREVER.", detail: "A sacred promise, surrounded by love.", date: "19 February 2027", time: "05:30 PM Onwards", venue: "The Grand Mandap Lawn", dress: "Crimson & Gold", images: [DEFAULT_PHOTOS.wedding] },
+        { name: "Grand Reception", tag: "AN EVENING OF ELEGANCE", detail: "A grand celebration with a royal Indian reception setting.", date: "19 February 2027", time: "08:30 PM Onwards", venue: "Darbar Banquet Hall", dress: "Royal Formal", images: [DEFAULT_PHOTOS.reception] }
       ]
     };
 
@@ -720,6 +721,7 @@
       const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Shubh Vivah Studio//Card 04//EN","BEGIN:VEVENT","DTSTART:"+stamp(start),"DTEND:"+stamp(end),"SUMMARY:"+safeText(cfg.groom?.name)+" & "+safeText(cfg.bride?.name)+" Wedding","LOCATION:"+safeText(cfg.venueName),"END:VEVENT","END:VCALENDAR"].join("\r\n");
       const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="Wedding_Invitation.ics"; a.click(); URL.revokeObjectURL(a.href);
     }
+    $("saveWeddingDate").addEventListener("click",saveWeddingCalendar);
     $("sendKidsLove").addEventListener("click",()=>{const p=String(cfg.contacts?.[0]?.phone||"").replace(/\D/g,"");if(p)window.open("https://wa.me/"+p+"?text="+encodeURIComponent("Bal-Manuhar ki taraf se bachchon ko bahut saara pyaar! ♥"),"_blank","noopener");});
     $("restoredRsvpForm").addEventListener("submit",e=>{e.preventDefault();const p=String(cfg.contacts?.[0]?.phone||"").replace(/\D/g,"");if(!p)return;const msg=encodeURIComponent("RSVP for "+safeText(cfg.groom?.name)+" & "+safeText(cfg.bride?.name)+" Wedding\nName: "+$("rsvpGuestName").value.trim()+"\nStatus: "+$("rsvpAttendance").value+"\nMembers: "+$("rsvpGuests").value);window.open("https://wa.me/"+p+"?text="+msg,"_blank","noopener");});
     function finishOpening() {
@@ -844,7 +846,8 @@
             bride: { ...DEFAULT_CFG.bride, ...(signedData.bride || {}) },
             photos: { ...DEFAULT_CFG.photos, ...(signedData.photos || {}) },
             gallery: Array.isArray(signedData.gallery) ? signedData.gallery : DEFAULT_CFG.gallery,
-            events: Array.isArray(signedData.events) ? signedData.events : DEFAULT_CFG.events
+            contacts: Array.isArray(signedData.contacts) ? signedData.contacts : DEFAULT_CFG.contacts,
+            events: Array.isArray(signedData.events) ? signedData.events.map(ev=>({...ev,images:Array.isArray(ev.images)?ev.images:[]})) : DEFAULT_CFG.events
           };
         } catch (e) {
           console.error("Invitation could not be loaded:", e);
