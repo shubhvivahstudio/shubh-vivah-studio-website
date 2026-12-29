@@ -14,7 +14,7 @@ const url=cfg.supabaseUrl||cfg.SUPABASE_URL||window.SUPABASE_URL;
 const anon=cfg.supabasePublishableKey||cfg.SUPABASE_ANON_KEY||window.SUPABASE_ANON_KEY;
 const params=new URLSearchParams(location.search),localOrderId=params.get("order");
 let db,checkoutData=null,verificationPending=false;
-const editors={"Royal Red":"cards/card-01/editor.html","Royal Emerald":"cards/card-02/editor.html","Ivory Couture":"cards/card-03/editor.html"};
+const editors={"Royal Red":"cards/card-01/editor.html","Royal Emerald":"cards/card-02/editor.html","Ivory Couture":"cards/card-03/editor.html","Enchanted Garden":"cards/card-04/editor.html"};
 if(url&&anon)db=window.supabase.createClient(url,anon);
 function status(t){$("status").textContent=t}
 async function loadRequest(){
