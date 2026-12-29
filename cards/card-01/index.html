@@ -223,12 +223,42 @@
       <div id="gallery-container" class="grid grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- 7. FOOTER -->
-    <section class="py-14 px-6 border-t border-[#d4af37]/20 text-center">
-      <p id="thankYouTitle" class="font-script text-4xl gold-text">Thank You</p>
-      <p id="thankYouNote" class="text-xs text-[#f3e5ab]/80 mt-3 leading-relaxed">Your gracious presence and blessings will make our special day truly unforgettable.</p>
-      <p id="inviteIdFooter" class="mt-6 text-[10px] tracking-widest text-[#d4af37]/70 uppercase"></p>
-      <p class="mt-2 text-[9px] tracking-[0.25em] text-[#fdf8ec]/40 uppercase">Crafted by Shubh Vivah Studio</p>
+    <!-- 7. ROYAL FAREWELL / WELCOME PAGE -->
+    <section id="finalWelcome" class="relative min-h-[92vh] overflow-hidden flex items-center justify-center px-6 py-16 border-t border-[#d4af37]/30 text-center">
+      <div class="absolute inset-3 border border-[#d4af37]/35 rounded-[2rem] pointer-events-none"></div>
+      <div class="absolute inset-5 border border-[#d4af37]/15 rounded-[1.7rem] pointer-events-none"></div>
+      <div class="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-[#8a6415]/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -right-20 w-64 h-64 rounded-full bg-[#8a6415]/10 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 w-full max-w-sm">
+        <p class="text-[9px] tracking-[0.42em] uppercase text-[#d4af37] font-semibold">Shubh Vivah Studio Presents</p>
+        <div class="flex items-center justify-center gap-3 my-5">
+          <span class="h-px w-12 bg-gradient-to-r from-transparent to-[#d4af37]"></span>
+          <i class="fa-solid fa-crown text-[#d4af37] text-lg"></i>
+          <span class="h-px w-12 bg-gradient-to-l from-transparent to-[#d4af37]"></span>
+        </div>
+        <p class="font-serif italic text-sm text-[#f3e5ab]/80">A celebration of love, blessings & togetherness</p>
+        <h2 id="thankYouTitle" class="font-script text-5xl gold-text mt-7">Thank You</h2>
+        <p class="text-[10px] tracking-[0.32em] uppercase text-[#d4af37] mt-3">For being a part of our joy</p>
+        <div class="my-8">
+          <p class="font-script text-4xl text-white leading-tight" id="finalCoupleNames">Aarav &amp; Ananya</p>
+          <div class="w-20 h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mx-auto my-5"></div>
+          <p id="finalDate" class="font-serif text-sm tracking-[0.12em] text-[#f3e5ab]">Wedding Celebration</p>
+          <p id="finalCity" class="text-[11px] text-[#fdf8ec]/65 mt-2">With love and blessings</p>
+        </div>
+        <div class="royal-card rounded-2xl px-5 py-6">
+          <i class="fa-solid fa-hands-praying text-[#d4af37] text-xl"></i>
+          <p id="thankYouNote" class="font-serif italic text-sm text-[#f3e5ab]/90 mt-3 leading-7">Your gracious presence and blessings will make our special day truly unforgettable.</p>
+          <p class="font-script text-2xl gold-text mt-4">With love & gratitude</p>
+        </div>
+        <div class="mt-8">
+          <div class="flex items-center justify-center gap-2 text-[#d4af37]">
+            <span class="h-px w-8 bg-[#d4af37]/50"></span><i class="fa-solid fa-diamond text-[8px]"></i><span class="h-px w-8 bg-[#d4af37]/50"></span>
+          </div>
+          <p id="inviteIdFooter" class="mt-4 text-[9px] tracking-[0.2em] text-[#d4af37]/65 uppercase"></p>
+          <p class="mt-3 text-[9px] tracking-[0.28em] text-[#fdf8ec]/45 uppercase">Crafted with love</p>
+          <p class="font-serif text-sm tracking-[0.18em] text-[#d4af37] mt-1">SHUBH VIVAH STUDIO</p>
+        </div>
+      </div>
     </section>
   </main>
     <script>
@@ -393,6 +423,9 @@
         document.getElementById('heroHeading').textContent = cfg.heroHeading;
         document.getElementById('thankYouTitle').textContent = cfg.thankYouTitle;
         document.getElementById('thankYouNote').textContent = cfg.thankYouNote;
+        document.getElementById('finalCoupleNames').textContent = cfg.groom.name + ' & ' + cfg.bride.name;
+        document.getElementById('finalDate').textContent = cfg.weddingDateLabel;
+        document.getElementById('finalCity').textContent = cfg.cityLabel;
         document.getElementById('groomName').textContent = cfg.groom.name;
         document.getElementById('groomParents').textContent = cfg.groom.parents;
         document.getElementById('groomBio').textContent = cfg.groom.bio;
