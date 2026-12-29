@@ -42,6 +42,61 @@ Deno.serve(async (req) => {
     const action = String(body.action ?? "");
     const admin = createClient(url, service);
 
+    if (action === "customer_create") {
+      const invitationId = String(body.invitationId ?? "").trim();
+      const designName = String(body.designName ?? "");
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(invitationId) || !designs[designName]) {
+        return json({ error: "Invalid invitation or design" }, 400);
+      }
+      const { data: invitation, error: invitationError } = await admin.from("invitations")
+        .select("id,user_id,template").eq("id", invitationId).eq("user_id", user.id).maybeSingle();
+      if (invitationError || !invitation || invitation.template !== templates[designName]) {
+        return json({ error: "Save your invitation first, then try payment again." }, 404);
+      }
+      const { data: priorOrders, error: priorError } = await admin.from("orders")
+        .select("id,payment_status,status,order_status,razorpay_order_id,package_name,design_name,amount_paise")
+        .eq("customer_id", user.id).eq("invitation_id", invitationId)
+        .order("created_at", { ascending: false }).limit(10);
+      if (priorError) return json({ error: "Existing payment could not be checked" }, 500);
+      const paid = (priorOrders || []).find((row) =>
+        [row.payment_status,row.status,row.order_status].some((v) =>
+          ["paid","captured","verified","completed","confirmed"].includes(String(v || "").toLowerCase())
+        )
+      );
+      if (paid) return json({ alreadyPaid: true, invitationId, designName });
+      const pending = (priorOrders || []).find((row) =>
+        row.razorpay_order_id && !["failed","refunded"].includes(String(row.payment_status || "").toLowerCase())
+      );
+      if (pending) return json({ created: true, reused: true, localOrderId: pending.id, amount: pending.amount_paise });
+      const amount = 99900;
+      const packageName = "Premium Luxury";
+      const rpResponse = await fetch("https://api.razorpay.com/v1/orders", {
+        method: "POST",
+        headers: { Authorization: "Basic " + btoa(keyId + ":" + keySecret), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount, currency: "INR",
+          receipt: "svs_" + crypto.randomUUID().replaceAll("-", "").slice(0, 24),
+          notes: { user_id: user.id, invitation_id: invitationId, package_name: packageName, design_name: designName },
+        }),
+      });
+      const rpOrder = await rpResponse.json();
+      if (!rpResponse.ok || !rpOrder.id) {
+        console.error("Razorpay order creation failed", rpOrder?.error?.code ?? rpResponse.status);
+        return json({ error: "Razorpay order could not be created" }, 502);
+      }
+      const { data: saved, error: saveError } = await admin.from("orders").insert({
+        customer_id: user.id, user_id: user.id, invitation_id: invitationId,
+        package_name: packageName, design_name: designName, amount_paise: amount,
+        currency: "INR", status: "pending", order_status: "pending",
+        payment_status: "unpaid", razorpay_order_id: rpOrder.id,
+      }).select("id").single();
+      if (saveError || !saved) {
+        console.error("Local order save failed", saveError?.message);
+        return json({ error: "Payment order could not be linked to your invitation" }, 500);
+      }
+      return json({ created: true, localOrderId: saved.id, amount });
+    }
+
     if (action === "admin_create") {
       const { data: profile, error: profileError } = await admin.from("profiles")
         .select("role").eq("id", user.id).maybeSingle();
