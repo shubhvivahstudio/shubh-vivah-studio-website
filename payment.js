@@ -2,8 +2,8 @@
 (function () {
   "use strict";
   window.SVS_startCheckout = async function (options) {
-    const { db, invitationId, designName, saveDraft, button, setStatus } = options || {};
-    if (!db || !invitationId || typeof saveDraft !== "function") {
+    const { db, invitationId, getInvitationId, designName, saveDraft, button, setStatus } = options || {};
+    if (!db || typeof saveDraft !== "function") {
       if (setStatus) setStatus("Pehle login karke invitation save karein.");
       return;
     }
@@ -11,10 +11,12 @@
     try {
       const saved = await saveDraft();
       if (saved !== true) throw new Error("Invitation save nahi hua. Pehle save karke dobara try karein.");
+      const finalInvitationId = typeof getInvitationId === "function" ? getInvitationId() : invitationId;
+      if (!finalInvitationId) throw new Error("Invitation ID nahi mila. Pehle save karke dobara try karein.");
       const { data: authData, error: authError } = await db.auth.getUser();
       if (authError || !authData?.user) throw new Error("Payment se pehle login karein.");
       const { data, error } = await db.functions.invoke("create-razorpay-order", {
-        body: { action: "customer_create", invitationId, designName }
+        body: { action: "customer_create", invitationId: finalInvitationId, designName }
       });
       if (error || !data) throw new Error(data?.error || error?.message || "Payment request create nahi hui.");
       if (data.alreadyPaid) {
