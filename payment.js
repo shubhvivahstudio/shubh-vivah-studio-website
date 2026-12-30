@@ -7,7 +7,7 @@
       if (setStatus) setStatus("Pehle login karke invitation save karein.");
       return;
     }
-    if (button) { button.disabled = true; button.textContent = "Preparing secure payment…"; }
+    const originalButtonText = button ? button.textContent : "";\n    if (button) { button.disabled = true; button.textContent = "Preparing secure payment…"; }
     try {
       const saved = await saveDraft();
       if (saved !== true) throw new Error("Invitation save nahi hua. Pehle save karke dobara try karein.");
@@ -28,7 +28,7 @@
       location.href = "../../pay.html?order=" + encodeURIComponent(data.localOrderId);
     } catch (err) {
       if (setStatus) setStatus(err.message || "Payment start nahi ho paya.");
-      if (button) { button.disabled = false; button.textContent = "Pay ₹999 · Secure Razorpay"; }
+      if (button) { button.disabled = false; button.textContent = originalButtonText || "Continue to secure payment"; }
     }
   };
 })();
